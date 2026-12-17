@@ -87,11 +87,11 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
           <div className="font-display text-[22px] font-bold uppercase tracking-wide">{TITLES[inv.docType]}</div>
           <table className="mt-2 ml-auto !w-auto">
             <tbody>
-              <tr><td className="!border-0 !p-0 pr-3 text-[#4a5a5d]">Invoice no.</td><td className="!border-0 !p-0 font-semibold">{inv.number}</td></tr>
-              <tr><td className="!border-0 !p-0 pr-3 text-[#4a5a5d]">Date</td><td className="!border-0 !p-0">{fmtDate(inv.date)}</td></tr>
-              {inv.dueDate && <tr><td className="!border-0 !p-0 pr-3 text-[#4a5a5d]">Due date</td><td className="!border-0 !p-0">{fmtDate(inv.dueDate)}</td></tr>}
+              <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4a5a5d]">Invoice no.</td><td className="!border-0 !p-0 font-semibold">{inv.number}</td></tr>
+              <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4a5a5d]">Date</td><td className="!border-0 !p-0">{fmtDate(inv.date)}</td></tr>
+              {inv.dueDate && <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4a5a5d]">Due date</td><td className="!border-0 !p-0">{fmtDate(inv.dueDate)}</td></tr>}
               {inv.placeOfSupply && (
-                <tr><td className="!border-0 !p-0 pr-3 text-[#4a5a5d]">Place of supply</td><td className="!border-0 !p-0">{stateName(inv.placeOfSupply)} ({inv.placeOfSupply})</td></tr>
+                <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4a5a5d]">Place of supply</td><td className="!border-0 !p-0">{stateName(inv.placeOfSupply)} ({inv.placeOfSupply})</td></tr>
               )}
             </tbody>
           </table>
@@ -118,7 +118,7 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
             <table>
               <tbody>
                 {tripShown.map(([k, v]) => (
-                  <tr key={k}><td className="!p-0 !border-0 pr-3 text-[#4a5a5d] w-[40%]">{k}</td><td className="!p-0 !border-0">{v}</td></tr>
+                  <tr key={k}><td className="!py-0 !pl-0 !pr-3 !border-0 text-[#4a5a5d] w-[40%]">{k}</td><td className="!p-0 !border-0">{v}</td></tr>
                 ))}
               </tbody>
             </table>
