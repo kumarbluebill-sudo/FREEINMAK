@@ -1,23 +1,4 @@
-# Free tools for travel businesses
-
-Two free, no sign-up tools in the MK Solutions look:
-
-- **Invoice maker** at `/`: GST invoices for travel agencies, tour operators and hotels.
-- **Itinerary maker** at `/itinerary`: branded day-wise itineraries with several download formats.
-
-## Itinerary maker
-
-- Trip details, day-wise plan with dates filled in from the start date, meals, overnight town and a photo per day
-- Hotels (city, category, room, meal plan, nights) and flights, trains, cabs and ferries
-- Price lines per adult, child, person, room or vehicle, discount, tax, total and per person cost, in INR or other currencies
-- Inclusions, exclusions, payment terms, cancellation policy and terms, with agency defaults
-- Agency logo, contacts and bank details on the cover, page headers and price page; five colour themes
-- A4 pages laid out automatically, with a live preview
-- Downloads: PDF, Word (.docx), PNG image (all pages in one picture), web page (.html), share link, WhatsApp text, print
-- Share links carry the trip inside the link itself (after `#`), so nothing is stored on a server. Photos and bank details are left out of links. Links open at `/itinerary/view`.
-- Saved itineraries and agency details stay in the browser (localStorage). Agency details are filled from the invoice tool on first use.
-
-# Invoice maker
+# Free travel invoice maker
 
 A free invoice tool for Indian travel agencies, tour operators and hotels. No sign-up: business details and invoices are kept in the user's own browser (localStorage).
 
@@ -33,7 +14,8 @@ A free invoice tool for Indian travel agencies, tour operators and hotels. No si
 - Logo, GSTIN, PAN, licence line, bank details and a UPI pay QR for the balance due
 - Amount in words in lakh / crore, advance and balance due, round off
 - Saved invoices list, copy an invoice, auto-numbering
-- Download PDF through the browser's print dialog (A4)
+- Downloads: PDF (A4 file), print or Save as PDF, Word (.docx), PNG and JPG image, Excel sheet (.csv) and a WhatsApp message
+- Six invoice colour themes, and the same look as the MK Itinerary Maker by MK Solutions (dark top bar, tabbed editor, live A4 preview, Edit and Preview bar on phones)
 
 ## Tax defaults
 

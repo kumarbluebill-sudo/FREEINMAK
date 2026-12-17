@@ -11,9 +11,21 @@ import BusinessForm from "./BusinessForm";
 import InvoiceForm from "./InvoiceForm";
 import InvoicePreview from "./InvoicePreview";
 import SavedList from "./SavedList";
-import SiteHeader, { Hero } from "./SiteHeader";
+import DownloadSheet from "./DownloadSheet";
+import ThemePicker from "./ThemePicker";
+import type { FormPart } from "./InvoiceForm";
 
-type Tab = "invoice" | "business" | "saved";
+type Tab = "business" | FormPart | "theme" | "saved";
+const TABS: [Tab, string][] = [
+  ["business", "My business"],
+  ["invoice", "Invoice"],
+  ["customer", "Customer and trip"],
+  ["charges", "Charges"],
+  ["payment", "Payment"],
+  ["theme", "Theme"],
+  ["saved", "Saved"],
+];
+const isFormPart = (t: Tab): t is FormPart => t === "invoice" || t === "customer" || t === "charges" || t === "payment";
 const SHEET_PX = 794; // 210mm at 96dpi
 
 export default function App() {
@@ -22,6 +34,7 @@ export default function App() {
   const [inv, setInv] = useState<Invoice>(() => newInvoice(emptyBusiness()));
   const [list, setList] = useState<Invoice[]>([]);
   const [tab, setTab] = useState<Tab>("invoice");
+  const [sheet, setSheet] = useState(false);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [toast, setToast] = useState("");
   const [pendingDelete, setPendingDelete] = useState("");
@@ -96,17 +109,6 @@ export default function App() {
     flash("Invoice deleted");
   };
 
-  const downloadPdf = () => {
-    const prev = document.title;
-    document.title = [inv.number, inv.customer.name].filter(Boolean).join(" ") || "invoice";
-    try {
-      window.print();
-    } catch {
-      flash("Printing is blocked here. Open the tool in its own tab.");
-    }
-    document.title = prev;
-  };
-
   // Scale the A4 sheet to fit the preview column.
   const wrapRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -127,99 +129,111 @@ export default function App() {
 
   const total = calcInvoice(inv, biz.state).grandTotal;
 
+  const Icon = ({ d }: { d: string }) => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+  );
+
   return (
-    <div className="mk-app min-h-screen flex flex-col">
-      <SiteHeader active="invoice" />
-      <Hero
-        badge="100% free, no sign-up"
-        title="Free travel invoice maker"
-        accent="with GST done right"
-        text="GST invoices, proformas and bills of supply for travel agents, tour operators and hotels in India."
-      />
-      <div className="no-print mk-bar">
-        <div className="mk-bar-in">
-          <nav className="flex gap-1 mr-auto overflow-x-auto" aria-label="Sections">
-            {([["invoice", "Invoice"], ["business", "My business"], ["saved", `Saved (${list.length})`]] as [Tab, string][]).map(([k, label]) => (
-              <button
-                key={k}
-                className="mk-step"
-                aria-current={tab === k ? "step" : undefined}
-                onClick={() => { setTab(k); setMobileView("edit"); }}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          <span className="text-sm text-[#6b6253] tabular-nums">
-            {inv.number} · <b className="text-[#17130e]">{inr(total)}</b>
-          </span>
-          <div className="flex gap-1 lg:hidden">
-            <button className={`btn !min-h-9 ${mobileView === "edit" ? "btn-ink" : ""}`} onClick={() => { setMobileView("edit"); setTab("invoice"); }}>Edit</button>
-            <button className={`btn !min-h-9 ${mobileView === "preview" ? "btn-ink" : ""}`} onClick={() => setMobileView("preview")}>Preview</button>
-          </div>
-          <button className="btn !min-h-9" onClick={startNew}>New</button>
-          <button className="btn !min-h-9" onClick={() => duplicate(inv)}>Copy</button>
-          <button className="btn !min-h-9" onClick={save}>Save</button>
-          <button className="btn btn-dark !min-h-9" onClick={downloadPdf}>Download PDF</button>
+    <div className="mk-app" data-mv={mobileView}>
+      <header className="no-print topbar">
+        <div className="brand">
+          <span className="mklogo" role="img" aria-label="MK Solutions logo" />
+          <span className="brandtxt">MK Invoice Maker <small>Free tool by MK Solutions</small></span>
         </div>
-      </div>
+        <div className="actions">
+          <div className="who" aria-live="polite">
+            <b>{inv.number}</b>
+            <span>{inr(total)}</span>
+          </div>
+          <button type="button" className="ghost" onClick={startNew}>New invoice</button>
+          <button type="button" className="ghost hide-sm" onClick={() => duplicate(inv)}>Copy</button>
+          <button type="button" className="hide-sm" onClick={save}>Save invoice</button>
+          <button type="button" className="primary hide-sm" onClick={() => setSheet(true)}>Download</button>
+        </div>
+      </header>
 
       {!ready ? (
-        <div className="no-print flex-1 grid place-items-center p-10 text-[#6b6253]">Loading your invoice…</div>
+        <div className="no-print loading">Loading your invoice…</div>
       ) : (
-      <main className="flex-1 max-w-[1500px] w-full mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-0">
-        <div className={`no-print p-4 lg:max-h-[calc(100vh-130px)] lg:overflow-y-auto ${mobileView === "preview" ? "hidden lg:block" : ""}`}>
-          {tab === "invoice" && <InvoiceForm inv={inv} biz={biz} onChange={setInv} />}
-          {tab === "business" && <BusinessForm biz={biz} onChange={setBiz} />}
-          {tab === "saved" && (
-            <SavedList
-              list={list}
-              biz={biz}
-              onOpen={(i) => { setInv(i); setTab("invoice"); }}
-              onDuplicate={duplicate}
-              onDelete={remove}
-            />
-          )}
-        </div>
-        <div
-          ref={wrapRef}
-          className={`preview-wrap preview-pane bg-[#e9e1d1] p-4 lg:max-h-[calc(100vh-130px)] ${mobileView === "edit" ? "hidden lg:block" : ""}`}
-        >
-          <div style={{ height: sheetH * scale, width: SHEET_PX * scale }} className="preview-scale-box mx-auto">
-            <div ref={sheetRef} className="preview-scale" style={{ transform: `scale(${scale})`, width: SHEET_PX }}>
-              <InvoicePreview inv={inv} biz={biz} />
+        <div className="app">
+          <aside className="no-print editor">
+            <div className="tabs" role="tablist" aria-label="Invoice sections">
+              {TABS.map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  className="tab"
+                  aria-selected={tab === k}
+                  onClick={() => { setTab(k); setMobileView("edit"); }}
+                >
+                  {k === "saved" ? `${label} (${list.length})` : label}
+                </button>
+              ))}
             </div>
-          </div>
-          <p className="no-print text-xs text-[#6b6253] text-center mt-3">
-            Download PDF opens your print window. Choose “Save as PDF” as the printer.
-          </p>
+            <div className="pane" key={tab}>
+              {isFormPart(tab) && <InvoiceForm inv={inv} biz={biz} onChange={setInv} only={tab} />}
+              {tab === "business" && <BusinessForm biz={biz} onChange={setBiz} />}
+              {tab === "theme" && <ThemePicker value={biz.theme} onChange={(theme) => setBiz({ ...biz, theme })} />}
+              {tab === "saved" && (
+                <SavedList
+                  list={list}
+                  biz={biz}
+                  onOpen={(i) => { setInv(i); setTab("invoice"); }}
+                  onDuplicate={duplicate}
+                  onDelete={remove}
+                />
+              )}
+              <div className="pane-nav">
+                {(() => {
+                  const i = TABS.findIndex(([k]) => k === tab);
+                  const next = TABS[i + 1];
+                  return next && next[0] !== "saved" ? (
+                    <button type="button" onClick={() => setTab(next[0])}>Next: {next[1]}</button>
+                  ) : (
+                    <button type="button" className="primary" onClick={() => setSheet(true)}>Download</button>
+                  );
+                })()}
+              </div>
+            </div>
+          </aside>
+          <main ref={wrapRef} className="viewer preview-wrap preview-pane">
+            <div className="pagelabel no-print">Page 1 · {inv.docType === "bos" ? "Bill of supply" : inv.docType === "proforma" ? "Proforma invoice" : "Tax invoice"}</div>
+            <div style={{ height: sheetH * scale, width: SHEET_PX * scale }} className="preview-scale-box mx-auto">
+              <div ref={sheetRef} className="preview-scale" style={{ transform: `scale(${scale})`, width: SHEET_PX }}>
+                <InvoicePreview inv={inv} biz={biz} />
+              </div>
+            </div>
+          </main>
         </div>
-      </main>
       )}
 
-      <footer className="no-print mk-foot">
-        <div className="mk-foot-in">
-          <div>
-            <h2>Made for travel billing</h2>
-            <p>Tour packages per pax, hotel room-nights, flight and rail fares as pass-through, transfers, visa and insurance, all on one invoice.</p>
-          </div>
-          <div>
-            <h2>GST handled</h2>
-            <p>CGST and SGST or IGST from the place of supply. Hotel rooms switch between 5% and 18% at a ₹7,500 tariff. TCS on overseas packages.</p>
-          </div>
-          <div>
-            <h2>Free and private</h2>
-            <p>No sign-up. Your business details and invoices stay in your own browser. Rates are defaults, so check them with your tax adviser.</p>
-          </div>
+      <section className="no-print about" aria-label="About MK Invoice Maker">
+        <div className="about-in">
+          <span className="free">100% free for travel businesses</span>
+          <h1>GST invoices for travel <span className="grad">in minutes</span></h1>
+          <p className="sub">A free tool for travel agents, tour operators and hotels. Add your logo and business details once, fill in the booking, and send a clean invoice in the format your customer wants.</p>
+          <ul className="feat">
+            <li><Icon d="M3 4h18v16H3zM7 9h6M7 13h10M7 17h4" /><span><b>Your brand on every invoice</b>Logo, GSTIN, PAN, bank details and UPI QR</span></li>
+            <li><Icon d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /><span><b>GST worked out</b>CGST and SGST or IGST, hotel 5% or 18%, TCS on overseas tours</span></li>
+            <li><Icon d="M12 3v12M7 10l5 5 5-5M5 21h14" /><span><b>Seven ways to send</b>PDF, Word, image, Excel sheet, WhatsApp text and print</span></li>
+            <li><Icon d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18" /><span><b>6 professional themes</b>Navy, teal, charcoal, bold, emerald and royal gold</span></li>
+            <li><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /><span><b>Saved in your browser</b>Copy any invoice for the next booking</span></li>
+            <li><Icon d="M7 2h10v20H7zM11 18h2" /><span><b>Phone and laptop</b>On phones, switch between Edit and Preview</span></li>
+          </ul>
+          <p className="about-foot">No sign-up. Your details stay in this browser. Tax rates are defaults, so check them with your tax adviser. Made by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, who also make the free <a href="https://www.mksolutionsind.com/free-itinerary-maker" target="_blank" rel="noopener">MK Itinerary Maker</a>.</p>
         </div>
-        <p className="mk-foot-line">Free tools for travel businesses by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, Coimbatore. Need itineraries too? Try the <a href="/itinerary">free itinerary maker</a>.</p>
-      </footer>
+      </section>
 
-      {toast && (
-        <div role="status" className="no-print mk-toast">
-          {toast}
-        </div>
-      )}
+      <nav className="no-print mbar" aria-label="Quick actions">
+        <button type="button" aria-pressed={mobileView === "edit"} onClick={() => setMobileView("edit")}><Icon d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />Edit</button>
+        <button type="button" aria-pressed={mobileView === "preview"} onClick={() => setMobileView("preview")}><Icon d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6" />Preview</button>
+        <button type="button" onClick={save}><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" />Save</button>
+        <button type="button" className="primary" onClick={() => setSheet(true)}><Icon d="M12 3v12M7 10l5 5 5-5M5 21h14" />Download</button>
+      </nav>
+
+      {sheet && <DownloadSheet inv={inv} biz={biz} sheetRef={sheetRef} onClose={() => setSheet(false)} flash={flash} />}
+      {toast && <div role="status" className="no-print toast">{toast}</div>}
     </div>
   );
 }

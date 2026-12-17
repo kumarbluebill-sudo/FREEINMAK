@@ -28,6 +28,7 @@ export const emptyBusiness = (): Business => ({
   invoicePrefix: "INV-",
   nextNumber: 1,
   bizType: "tour",
+  theme: "navy",
 });
 
 export const emptyCustomer = (): Customer => ({
@@ -83,7 +84,7 @@ function write(key: string, value: unknown) {
   }
 }
 
-export const loadBusiness = () => read<Business>(K_BIZ, emptyBusiness());
+export const loadBusiness = (): Business => ({ ...emptyBusiness(), ...read<Partial<Business>>(K_BIZ, {}) });
 export const saveBusiness = (b: Business) => write(K_BIZ, b);
 
 export function loadInvoices(): Invoice[] {

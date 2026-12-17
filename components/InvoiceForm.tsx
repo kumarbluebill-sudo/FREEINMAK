@@ -7,7 +7,10 @@ import { Area, Check, Num, Select, StateSelect, Text } from "./ui";
 
 const GST_RATES = [0, 5, 12, 18, 28, 40];
 
-export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz: Business; onChange: (i: Invoice) => void }) {
+export type FormPart = "invoice" | "customer" | "charges" | "payment";
+
+export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice; biz: Business; onChange: (i: Invoice) => void; only?: FormPart }) {
+  const show = (p: FormPart) => !only || only === p;
   const t = calcInvoice(inv, biz.state);
   const set = <K extends keyof Invoice>(k: K, v: Invoice[K]) => onChange({ ...inv, [k]: v });
   const setCust = <K extends keyof Customer>(k: K, v: Customer[K]) => {
@@ -48,6 +51,7 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
 
   return (
     <div className="space-y-4">
+      {show("invoice") && (
       <section className="card">
         <h3>Invoice</h3>
         <div className="grid grid-cols-2 gap-3">
@@ -72,11 +76,13 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           <Text label="Due date" type="date" value={inv.dueDate} onChange={(v) => set("dueDate", v)} />
           <StateSelect label="Place of supply" value={inv.placeOfSupply} onChange={(v) => set("placeOfSupply", v)} />
         </div>
-        <p className="text-xs text-[#6b6253] mt-2">
+        <p className="text-xs text-[#4b587a] mt-2">
           {t.interState ? "Different state from yours, so IGST applies." : "Same state as yours, so CGST + SGST apply."} For hotel stays, the place of supply is where the hotel is.
         </p>
       </section>
+      )}
 
+      {show("customer") && (
       <section className="card">
         <h3>Bill to</h3>
         <div className="grid grid-cols-2 gap-3">
@@ -93,7 +99,9 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           <StateSelect label="State" className="col-span-2" value={inv.customer.state} onChange={(v) => setCust("state", v)} />
         </div>
       </section>
+      )}
 
+      {show("customer") && (
       <section className="card">
         <h3>{inv.bizType === "hotel" ? "Stay details" : "Trip details"}</h3>
         {inv.bizType === "hotel" ? (
@@ -116,7 +124,7 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
                 { value: "AP (all meals)", label: "AP (all meals)" },
               ]}
             />
-            <div className="field"><span>Nights</span><div className="input bg-[#f7f2e8]">{nights || "—"}</div></div>
+            <div className="field"><span>Nights</span><div className="input bg-[#f7f9fd]">{nights || "—"}</div></div>
             <Num label="Adults" value={inv.trip.adults} onChange={(n) => setTrip("adults", n)} step="1" />
             <Num label="Children" value={inv.trip.children} onChange={(n) => setTrip("children", n)} step="1" />
             <Area label="Guest names (one per line)" className="col-span-2" rows={2} value={inv.trip.passengers} onChange={(v) => setTrip("passengers", v)} />
@@ -136,7 +144,9 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           </div>
         )}
       </section>
+      )}
 
+      {show("charges") && (
       <section className="card">
         <h3>Charges</h3>
         <div className="space-y-3">
@@ -144,7 +154,7 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
             const p = presetFor(it.kind);
             const rate = inv.docType === "bos" ? 0 : effectiveGstRate(it);
             return (
-              <div key={it.id} className="rounded-xl bg-[#f7f2e8] p-3">
+              <div key={it.id} className="rounded-xl bg-[#f7f9fd] p-3">
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
                   <Select label={`Line ${idx + 1}`} className="col-span-2 sm:col-span-2" value={it.kind} onChange={(v) => changeKind(it.id, v as ItemKind)} options={kindOptions} />
                   <Text label="Description" className="col-span-2 sm:col-span-4" value={it.description} onChange={(v) => setItem(it.id, { description: v })} />
@@ -170,14 +180,14 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
                     <Check label={`Auto GST by tariff (≤ ₹${HOTEL_RATE_LIMIT.toLocaleString("en-IN")} = 5%)`} checked={it.autoGst} onChange={(v) => setItem(it.id, { autoGst: v })} />
                   )}
                   {it.kind === "hotel_room" && nights > 0 && (
-                    <button type="button" className="text-sm underline text-[#7d5a14]" onClick={() => setItem(it.id, { qty: nights * Math.max(1, inv.trip.rooms || 1) })}>
+                    <button type="button" className="text-sm underline text-[#1769c2]" onClick={() => setItem(it.id, { qty: nights * Math.max(1, inv.trip.rooms || 1) })}>
                       Use {nights * Math.max(1, inv.trip.rooms || 1)} room-nights from stay
                     </button>
                   )}
                   <span className="ml-auto text-sm font-semibold tabular-nums">{inr(t.lines[idx]?.total ?? 0)}</span>
                 </div>
                 <div className="flex items-start gap-2 mt-1">
-                  <p className="text-xs text-[#6b6253] flex-1">{p.hint}</p>
+                  <p className="text-xs text-[#4b587a] flex-1">{p.hint}</p>
                   <button type="button" aria-label="Move up" className="btn btn-ghost !min-h-8 !px-2" onClick={() => moveItem(it.id, -1)}>↑</button>
                   <button type="button" aria-label="Move down" className="btn btn-ghost !min-h-8 !px-2" onClick={() => moveItem(it.id, 1)}>↓</button>
                   <button type="button" className="btn btn-ghost !min-h-8 !px-2 text-red-700" onClick={() => removeItem(it.id)}>Remove</button>
@@ -187,7 +197,7 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           })}
         </div>
         <div className="mt-3">
-          <div className="text-xs text-[#6b6253] mb-2">Add a line</div>
+          <div className="text-xs text-[#4b587a] mb-2">Add a line</div>
           <div className="flex flex-wrap gap-2">
             {KINDS_BY_BIZ[inv.bizType].map((k) => (
               <button key={k} type="button" className="btn !min-h-9 !text-[13px]" onClick={() => addItem(k)}>
@@ -197,7 +207,9 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           </div>
         </div>
       </section>
+      )}
 
+      {show("payment") && (
       <section className="card">
         <h3>Payment</h3>
         <div className="grid grid-cols-2 gap-3">
@@ -205,7 +217,7 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
           <div className="flex flex-col justify-end"><Check label="Round off total" checked={inv.roundOff} onChange={(v) => set("roundOff", v)} /></div>
         </div>
         {hasOverseas && (
-          <div className="mt-3 rounded-xl border border-[#ecd9a8] bg-[#fbf4e4] p-3">
+          <div className="mt-3 rounded-xl border border-[#d3dcec] bg-[#f7f9fd] p-3">
             <Check label="Collect TCS on overseas tour package" checked={inv.tcsEnabled} onChange={(v) => set("tcsEnabled", v)} />
             {inv.tcsEnabled && (
               <div className="grid grid-cols-2 gap-3 mt-2">
@@ -213,13 +225,14 @@ export default function InvoiceForm({ inv, biz, onChange }: { inv: Invoice; biz:
                 <div className="field"><span>TCS amount</span><div className="input bg-white">{inr(t.tcs)}</div></div>
               </div>
             )}
-            <p className="text-xs text-[#6b6253] mt-2">
+            <p className="text-xs text-[#4b587a] mt-2">
               From 1 April 2026 TCS on overseas tour packages is 2% with no threshold (section 394, Income-tax Act 2025). It is worked out on the package amount including GST. A higher rate may apply when the buyer has no PAN.
             </p>
           </div>
         )}
         <Area label="Notes on invoice (optional)" className="mt-3" rows={2} value={inv.notes} onChange={(v) => set("notes", v)} placeholder="Inclusions, exclusions, cancellation terms for this booking" />
       </section>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 export type BizType = "agency" | "tour" | "hotel";
+export type ThemeKey = "navy" | "teal" | "charcoal" | "bold" | "emerald" | "royal";
 export type DocType = "tax" | "proforma" | "bos";
 
 export type ItemKind =
@@ -39,6 +40,7 @@ export interface Business {
   invoicePrefix: string;
   nextNumber: number;
   bizType: BizType;
+  theme: ThemeKey; // invoice colours
 }
 
 export interface Customer {
