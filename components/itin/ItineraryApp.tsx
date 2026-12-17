@@ -218,7 +218,7 @@ export default function ItineraryApp() {
           )}
         </div>
 
-        <div ref={wrapRef} className={`mk-preview ${view === "edit" ? "hidden lg:block" : ""}`}>
+        <div ref={wrapRef} className={`mk-preview ${view === "edit" ? "mk-offscreen" : ""}`}>
           <div className="mk-preview-box" style={{ width: PAGE_W * scale, height: docH * scale }}>
             <div className="mk-preview-scale" style={{ transform: `scale(${scale})`, width: PAGE_W }}>
               <Pages it={it} a={agency} pagesRef={pagesRef} />

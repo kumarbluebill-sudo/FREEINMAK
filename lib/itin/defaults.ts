@@ -131,7 +131,7 @@ export function sampleItinerary(a: Agency): Itinerary {
       { id: "h4", city: "Alleppey", name: "Premium houseboat", category: "Private", roomType: "AC bedroom", mealPlan: "AP", nights: 1 },
     ],
     transfers: [
-      { id: "t1", mode: "cab", from: "Cochin", to: "Cochin", date: "", details: "Private Innova for all 6 days, pickup and drop included" },
+      { id: "t1", mode: "cab", from: "Cochin airport", to: "Cochin airport", date: "", details: "Private Innova Crysta for all 6 days, with driver" },
     ],
     prices: [
       { id: "p1", label: "Package cost", unit: "per_adult", qty: 2, rate: 18500 },

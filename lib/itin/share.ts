@@ -20,7 +20,9 @@ const unb64url = (s: string) => {
 };
 
 async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const res = new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream));
+  const body = new Response(bytes as BodyInit).body;
+  if (!body) throw new Error("Streams are not supported here.");
+  const res = new Response(body.pipeThrough(stream));
   return new Uint8Array(await res.arrayBuffer());
 }
 

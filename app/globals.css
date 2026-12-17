@@ -98,6 +98,8 @@ textarea.input { resize: vertical; line-height: 1.5; }
 .mk-editor { padding: 16px; }
 @media (min-width: 1024px) { .mk-editor, .mk-preview { max-height: calc(100vh - 58px); overflow-y: auto; position: sticky; top: 58px; } }
 .mk-preview { background: #e9e1d1; padding: 16px; }
+/* On phones the preview stays rendered off screen while editing, so downloads still work. */
+@media (max-width: 1023px) { .mk-offscreen { position: absolute; left: -100000px; top: 0; width: 390px; } }
 .mk-preview-box { margin: 0 auto; }
 .mk-preview-scale { transform-origin: top left; }
 .mk-preview .it-page { box-shadow: 0 2px 24px rgba(40, 30, 10, .14); }
@@ -151,7 +153,9 @@ textarea.input { resize: vertical; line-height: 1.5; }
   .mk-preview { display: block !important; padding: 0 !important; background: #fff !important; max-height: none !important; overflow: visible !important; position: static !important; }
   .mk-preview-box { width: auto !important; height: auto !important; }
   .mk-preview-scale { transform: none !important; }
-  .mk-preview .it-page { box-shadow: none !important; }
+  .mk-preview .it-page { box-shadow: none !important; height: 1122px; }
+  .mk-offscreen { position: static !important; width: auto !important; }
+  .mk-editor, .mk-hero, .mk-top, .mk-bar, .mk-foot { display: none !important; }
 }
 
 /* A4 invoice sheet */

@@ -9,7 +9,7 @@ export const CONTENT_H = 905;
  * on screen, in the PDF and image captures, and inside the downloadable HTML file.
  */
 export const DOC_CSS = `
-.it-doc{--it-ink:#1d1a15;--it-muted:#6b6457;--it-line:#e7e0d2;--it-serif:var(--font-fraunces),"Fraunces",Georgia,"Times New Roman",serif;--it-sans:var(--font-jakarta),"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--it-ink);font-family:var(--it-sans);font-size:12.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.it-doc{--it-ink:#1d1a15;--it-muted:#6b6457;--it-line:#e7e0d2;--it-serif:var(--font-fraunces,"Fraunces"),Georgia,"Times New Roman",serif;--it-sans:var(--font-jakarta,"Plus Jakarta Sans"),system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--it-ink);font-family:var(--it-sans);font-size:12.5px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .it-doc *{box-sizing:border-box;margin:0;padding:0}
 .it-doc img{display:block}
 .it-page{position:relative;width:${PAGE_W}px;height:${PAGE_H}px;background:#fff;overflow:hidden;display:flex;flex-direction:column;padding:40px 52px 30px}
@@ -29,7 +29,7 @@ export const DOC_CSS = `
 .it-band{position:relative;height:610px;background:var(--it-primary);color:var(--it-on-primary);overflow:hidden}
 .it-band img.it-cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .it-band .it-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,.08) 55%,rgba(0,0,0,.66) 100%)}
-.it-band svg.it-contours{position:absolute;inset:0;width:100%;height:100%;color:var(--it-accent);opacity:.5}
+.it-band svg.it-contours{position:absolute;inset:0;width:100%;height:100%;color:var(--it-accent);opacity:.65}
 .it-band-top{position:absolute;top:36px;left:52px;right:52px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .it-logo-chip{background:#fff;border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;color:var(--it-ink);max-width:330px}
 .it-logo-chip img{height:40px;width:auto;max-width:150px;object-fit:contain}

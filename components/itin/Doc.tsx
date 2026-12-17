@@ -27,7 +27,7 @@ function Contours() {
           S ${cx + r + wob} ${cy - r * 0.35}, ${cx + r * 0.96} ${cy + r * 0.12}
           S ${cx + r * 0.42} ${cy + r + wob}, ${cx - r * 0.12} ${cy + r * 0.9}
           S ${cx - r - wob * 0.6} ${cy + r * 0.4}, ${cx - r} ${cy} Z`;
-        return <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={i % 3 === 0 ? 1.2 : 0.6} />;
+        return <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={i % 3 === 0 ? 1.5 : 0.8} />;
       })}
     </svg>
   );
@@ -315,16 +315,25 @@ export function Pages({ it, a, pagesRef }: { it: Itinerary; a: Agency; pagesRef?
   const [layout, setLayout] = useState<number[][]>([]);
   const [fontsTick, setFontsTick] = useState(0);
 
+  // Measure again once fonts load, and when a hidden preview becomes visible.
   useLayoutEffect(() => {
     let alive = true;
     document.fonts?.ready.then(() => alive && setFontsTick((n) => n + 1));
-    return () => { alive = false; };
+    const el = measureRef.current;
+    let lastW = el?.offsetWidth ?? 0;
+    const ro = el ? new ResizeObserver(() => {
+      if (el.offsetWidth !== lastW) { lastW = el.offsetWidth; setFontsTick((n) => n + 1); }
+    }) : null;
+    if (el) ro?.observe(el);
+    return () => { alive = false; ro?.disconnect(); };
   }, []);
 
   useLayoutEffect(() => {
     const el = measureRef.current;
     if (!el) return;
-    const hs = Array.from(el.children).map((c) => (c as HTMLElement).getBoundingClientRect().height);
+    // offsetHeight ignores the preview's scale transform.
+    const hs = Array.from(el.children).map((c) => (c as HTMLElement).offsetHeight);
+    if (!el.offsetWidth) return; // hidden; measure when shown
     const next = pack(blocks, hs);
     setLayout((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, [blocks, fontsTick]);

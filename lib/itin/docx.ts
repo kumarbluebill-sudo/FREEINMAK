@@ -63,11 +63,12 @@ export async function makeDocx(it: Itinerary, a: Agency): Promise<Blob> {
   const h = (text: string) =>
     new Paragraph({
       heading: HeadingLevel.HEADING_1,
+      keepNext: true,
       spacing: { before: 320, after: 140 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: ACCENT, space: 4 } },
       children: [new TextRun({ text, font: SERIF, size: 34, bold: true, color: PRIMARY })],
     });
-  const sub = (text: string) => p(text, { bold: true, size: 24, color: PRIMARY, font: SERIF, before: 120 });
+  const sub = (text: string) => new Paragraph({ keepNext: true, spacing: { before: 120, after: 80 }, children: [new TextRun({ text, bold: true, size: 24, color: PRIMARY, font: SERIF })] });
   const bullet = (text: string) => new Paragraph({ bullet: { level: 0 }, spacing: { after: 40 }, children: [new TextRun({ text, size: 21, font: SANS })] });
 
   const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
