@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0b1517;
+  --color-mint: #b8f5d0;
+  --color-mint-deep: #1f8a5b;
+  --color-line: #dfe5e3;
+  --color-soft: #f4f7f6;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+html { color-scheme: light; }
+body { background: #fff; color: var(--color-ink); }
+* { min-width: 0; }
+
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #4a5a5d; }
+.input {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: #fff;
+}
+@media (min-width: 900px) { .input { font-size: 14px; } }
+.input:focus { outline: 2px solid var(--color-mint-deep); outline-offset: 1px; border-color: transparent; }
+textarea.input { resize: vertical; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 0 14px; border-radius: 999px;
+  font-weight: 600; font-size: 14px; border: 1px solid var(--color-ink);
+  background: #fff; color: var(--color-ink); cursor: pointer; white-space: nowrap;
+}
+.btn:hover { background: var(--color-soft); }
+.btn-dark { background: var(--color-ink); color: #fff; }
+.btn-dark:hover { background: #24363a; }
+.btn-ghost { border-color: transparent; }
+.btn:focus-visible { outline: 2px solid var(--color-mint-deep); outline-offset: 2px; }
+
+.card { border: 1px solid var(--color-line); border-radius: 14px; padding: 16px; background: #fff; }
+.card h3 { font-family: var(--font-display); font-weight: 700; font-size: 15px; margin-bottom: 12px; }
+
+/* A4 invoice sheet */
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 14mm 13mm;
+  background: #fff;
+  color: #111;
+  font-size: 11px;
+  line-height: 1.45;
+  box-shadow: 0 2px 30px rgba(11, 21, 23, 0.12);
+}
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet th { text-align: left; font-weight: 600; background: #f1f4f3; }
+.sheet th, .sheet td { padding: 5px 6px; border-bottom: 1px solid #e3e8e6; vertical-align: top; }
+.sheet .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.preview-wrap { overflow: auto; }
+.preview-scale { transform-origin: top left; }
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .preview-wrap { overflow: visible !important; padding: 0 !important; background: #fff !important; }
+  .preview-scale { transform: none !important; width: auto !important; height: auto !important; }
+  .sheet { box-shadow: none; margin: 0; }
+  .sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media print {
+  .preview-pane { display: block !important; }
+  .preview-scale-box { width: auto !important; height: auto !important; }
+  main { display: block !important; max-width: none !important; }
+}
