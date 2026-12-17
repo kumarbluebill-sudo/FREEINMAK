@@ -23,7 +23,7 @@ export default function BusinessForm({ biz, onChange }: { biz: Business; onChang
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-[#4a5a5d]">
+      <p className="text-sm text-[#6b6253]">
         Saved only in this browser. Fill it once and every new invoice picks it up.
       </p>
       <section className="card">

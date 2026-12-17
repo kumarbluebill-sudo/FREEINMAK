@@ -11,6 +11,7 @@ import BusinessForm from "./BusinessForm";
 import InvoiceForm from "./InvoiceForm";
 import InvoicePreview from "./InvoicePreview";
 import SavedList from "./SavedList";
+import SiteHeader, { Hero } from "./SiteHeader";
 
 type Tab = "invoice" | "business" | "saved";
 const SHEET_PX = 794; // 210mm at 96dpi
@@ -127,36 +128,34 @@ export default function App() {
   const total = calcInvoice(inv, biz.state).grandTotal;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="no-print bg-[#b8f5d0] border-b border-[#0b1517]/10">
-        <div className="max-w-[1500px] mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-          <div className="mr-auto">
-            <h1 className="font-display text-[22px] sm:text-[26px] font-bold leading-[1.05]">Free travel invoice maker</h1>
-            <p className="text-[13px] text-[#0b1517]/75">GST invoices for travel agents, tour operators and hotels in India.</p>
-          </div>
-          <nav className="flex gap-1 bg-white/70 rounded-full p-1" aria-label="Sections">
+    <div className="mk-app min-h-screen flex flex-col">
+      <SiteHeader active="invoice" />
+      <Hero
+        badge="100% free, no sign-up"
+        title="Free travel invoice maker"
+        accent="with GST done right"
+        text="GST invoices, proformas and bills of supply for travel agents, tour operators and hotels in India."
+      />
+      <div className="no-print mk-bar">
+        <div className="mk-bar-in">
+          <nav className="flex gap-1 mr-auto overflow-x-auto" aria-label="Sections">
             {([["invoice", "Invoice"], ["business", "My business"], ["saved", `Saved (${list.length})`]] as [Tab, string][]).map(([k, label]) => (
               <button
                 key={k}
-                className={`btn !min-h-9 ${tab === k ? "btn-dark" : "btn-ghost"}`}
-                aria-current={tab === k ? "page" : undefined}
-                onClick={() => setTab(k)}
+                className="mk-step"
+                aria-current={tab === k ? "step" : undefined}
+                onClick={() => { setTab(k); setMobileView("edit"); }}
               >
                 {label}
               </button>
             ))}
           </nav>
-        </div>
-      </header>
-
-      <div className="no-print sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-[#dfe5e3]">
-        <div className="max-w-[1500px] mx-auto px-4 py-2 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-[#4a5a5d] mr-auto tabular-nums">
-            {inv.number} · <b className="text-[#0b1517]">{inr(total)}</b>
+          <span className="text-sm text-[#6b6253] tabular-nums">
+            {inv.number} · <b className="text-[#17130e]">{inr(total)}</b>
           </span>
           <div className="flex gap-1 lg:hidden">
-            <button className={`btn !min-h-9 ${mobileView === "edit" ? "btn-dark" : ""}`} onClick={() => { setMobileView("edit"); setTab("invoice"); }}>Edit</button>
-            <button className={`btn !min-h-9 ${mobileView === "preview" ? "btn-dark" : ""}`} onClick={() => setMobileView("preview")}>Preview</button>
+            <button className={`btn !min-h-9 ${mobileView === "edit" ? "btn-ink" : ""}`} onClick={() => { setMobileView("edit"); setTab("invoice"); }}>Edit</button>
+            <button className={`btn !min-h-9 ${mobileView === "preview" ? "btn-ink" : ""}`} onClick={() => setMobileView("preview")}>Preview</button>
           </div>
           <button className="btn !min-h-9" onClick={startNew}>New</button>
           <button className="btn !min-h-9" onClick={() => duplicate(inv)}>Copy</button>
@@ -166,7 +165,7 @@ export default function App() {
       </div>
 
       {!ready ? (
-        <div className="no-print flex-1 grid place-items-center p-10 text-[#4a5a5d]">Loading your invoice…</div>
+        <div className="no-print flex-1 grid place-items-center p-10 text-[#6b6253]">Loading your invoice…</div>
       ) : (
       <main className="flex-1 max-w-[1500px] w-full mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-0">
         <div className={`no-print p-4 lg:max-h-[calc(100vh-130px)] lg:overflow-y-auto ${mobileView === "preview" ? "hidden lg:block" : ""}`}>
@@ -184,39 +183,40 @@ export default function App() {
         </div>
         <div
           ref={wrapRef}
-          className={`preview-wrap preview-pane bg-[#eef2f1] p-4 lg:max-h-[calc(100vh-130px)] ${mobileView === "edit" ? "hidden lg:block" : ""}`}
+          className={`preview-wrap preview-pane bg-[#e9e1d1] p-4 lg:max-h-[calc(100vh-130px)] ${mobileView === "edit" ? "hidden lg:block" : ""}`}
         >
           <div style={{ height: sheetH * scale, width: SHEET_PX * scale }} className="preview-scale-box mx-auto">
             <div ref={sheetRef} className="preview-scale" style={{ transform: `scale(${scale})`, width: SHEET_PX }}>
               <InvoicePreview inv={inv} biz={biz} />
             </div>
           </div>
-          <p className="no-print text-xs text-[#4a5a5d] text-center mt-3">
+          <p className="no-print text-xs text-[#6b6253] text-center mt-3">
             Download PDF opens your print window. Choose “Save as PDF” as the printer.
           </p>
         </div>
       </main>
       )}
 
-      <footer className="no-print border-t border-[#dfe5e3] bg-[#0b1517] text-white">
-        <div className="max-w-[1500px] mx-auto px-4 py-8 grid gap-6 md:grid-cols-3 text-sm">
+      <footer className="no-print mk-foot">
+        <div className="mk-foot-in">
           <div>
-            <h2 className="font-display text-lg font-bold mb-2">Made for travel billing</h2>
-            <p className="text-white/75">Tour packages per pax, hotel room-nights, flight and rail fares as pass-through, transfers, visa and insurance, all on one invoice.</p>
+            <h2>Made for travel billing</h2>
+            <p>Tour packages per pax, hotel room-nights, flight and rail fares as pass-through, transfers, visa and insurance, all on one invoice.</p>
           </div>
           <div>
-            <h2 className="font-display text-lg font-bold mb-2">GST handled</h2>
-            <p className="text-white/75">CGST and SGST or IGST from the place of supply. Hotel rooms switch between 5% and 18% at a ₹7,500 tariff. TCS on overseas packages.</p>
+            <h2>GST handled</h2>
+            <p>CGST and SGST or IGST from the place of supply. Hotel rooms switch between 5% and 18% at a ₹7,500 tariff. TCS on overseas packages.</p>
           </div>
           <div>
-            <h2 className="font-display text-lg font-bold mb-2">Free and private</h2>
-            <p className="text-white/75">No sign-up. Your business details and invoices stay in your own browser. Rates are defaults, so check them with your tax adviser.</p>
+            <h2>Free and private</h2>
+            <p>No sign-up. Your business details and invoices stay in your own browser. Rates are defaults, so check them with your tax adviser.</p>
           </div>
         </div>
+        <p className="mk-foot-line">Free tools for travel businesses by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, Coimbatore. Need itineraries too? Try the <a href="/itinerary">free itinerary maker</a>.</p>
       </footer>
 
       {toast && (
-        <div role="status" className="no-print fixed bottom-4 left-1/2 -translate-x-1/2 bg-[#0b1517] text-white text-sm rounded-full px-4 py-2 shadow-lg">
+        <div role="status" className="no-print mk-toast">
           {toast}
         </div>
       )}

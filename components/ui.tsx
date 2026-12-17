@@ -91,7 +91,7 @@ export function StateSelect({ label, value, onChange, className }: {
 export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex items-center gap-2 text-sm cursor-pointer select-none min-h-[32px]">
-      <input type="checkbox" className="size-4 accent-[#1f8a5b]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="size-4 accent-[#7d5a14]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>{label}</span>
     </label>
   );
