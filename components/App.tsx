@@ -38,6 +38,12 @@ export default function App() {
   useEffect(() => { if (ready) saveDraft(inv); }, [inv, ready]);
   useEffect(() => { if (ready) saveBusiness(biz); }, [biz, ready]);
 
+  // Once a GSTIN is added, an unsaved bill of supply becomes a tax invoice.
+  const hasGstin = !!biz.gstin;
+  useEffect(() => {
+    if (ready && hasGstin) setInv((cur) => (cur.docType === "bos" ? { ...cur, docType: "tax" } : cur));
+  }, [hasGstin, ready]);
+
   const flash = (m: string) => {
     setToast(m);
     window.setTimeout(() => setToast(""), 2200);
@@ -159,6 +165,9 @@ export default function App() {
         </div>
       </div>
 
+      {!ready ? (
+        <div className="no-print flex-1 grid place-items-center p-10 text-[#4a5a5d]">Loading your invoice…</div>
+      ) : (
       <main className="flex-1 max-w-[1500px] w-full mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-0">
         <div className={`no-print p-4 lg:max-h-[calc(100vh-130px)] lg:overflow-y-auto ${mobileView === "preview" ? "hidden lg:block" : ""}`}>
           {tab === "invoice" && <InvoiceForm inv={inv} biz={biz} onChange={setInv} />}
@@ -187,6 +196,7 @@ export default function App() {
           </p>
         </div>
       </main>
+      )}
 
       <footer className="no-print border-t border-[#dfe5e3] bg-[#0b1517] text-white">
         <div className="max-w-[1500px] mx-auto px-4 py-8 grid gap-6 md:grid-cols-3 text-sm">
