@@ -22,6 +22,7 @@ const friendly = (m: string) => {
   if (s.includes("email not confirmed")) return "Please open the confirmation link we emailed you, then log in.";
   if (s.includes("password should be")) return "Use a password of at least 6 characters.";
   if (s.includes("rate limit") || s.includes("too many")) return "Too many tries. Please wait a minute and try again.";
+  if (s.includes("not authorized") || s.includes("sending") || s.includes("confirmation email")) return "We couldn't send the email just now. Please try again in a few minutes.";
   if (s.includes("fetch")) return "No internet connection. Check your network and try again.";
   return m;
 };

@@ -403,11 +403,14 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin
 .sheet.lay-boxed .thanks { padding-top: 10px; }
 
 /* Layout: elegant (centred letterhead) */
-.sheet.lay-elegant { --serif: Georgia, "Times New Roman", serif; padding: 15mm 15mm 12mm; }
-.sheet.lay-elegant .hdr { flex-direction: column; align-items: stretch; gap: 12px; border-bottom: 0; padding-bottom: 0; }
-.sheet.lay-elegant .hdr-biz { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.sheet.lay-elegant { --serif: Georgia, "Times New Roman", serif; padding: 13mm 15mm 10mm; }
+.sheet.lay-elegant .logo-box, .sheet.lay-elegant .logo-box img { max-height: 54px; }
+.sheet.lay-elegant .logo-box { height: 54px; }
+.sheet.lay-elegant .parties { padding: 12px 0; }
+.sheet.lay-elegant .hdr { flex-direction: column; align-items: stretch; gap: 10px; border-bottom: 0; padding-bottom: 0; }
+.sheet.lay-elegant .hdr-biz { flex-direction: column; align-items: center; text-align: center; gap: 6px; }
 .sheet.lay-elegant .biz { text-align: center; }
-.sheet.lay-elegant .bizname { font-family: var(--serif); font-size: 25px; font-weight: 700; letter-spacing: .02em; }
+.sheet.lay-elegant .bizname { font-family: var(--serif); font-size: 23px; font-weight: 700; letter-spacing: .02em; }
 .sheet.lay-elegant .tagline { font-family: var(--serif); font-style: italic; }
 .sheet.lay-elegant .hdr-doc { max-width: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--inv-accent); border-bottom: 1px solid var(--inv-accent); padding: 8px 2px; }
 .sheet.lay-elegant .doctitle { font-family: var(--serif); font-size: 17px; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; margin: 0; }

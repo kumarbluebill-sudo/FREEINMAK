@@ -140,7 +140,7 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
               <td className="ctr">{i + 1}</td>
               <td className="desc">
                 {l.item.description}
-                {l.item.passThrough && <span title="Collected on your behalf"> *</span>}
+                {l.item.passThrough && <span title="Collected on your behalf">{"\u00a0*"}</span>}
               </td>
               {anySac && <td>{l.item.sac}</td>}
               <td className="num">{l.item.qty} {l.item.unit}</td>
