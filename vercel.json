@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/free-invoice-maker", "destination": "/" },
+    { "source": "/free-invoice-maker/:path*", "destination": "/:path*" }
+  ]
+}

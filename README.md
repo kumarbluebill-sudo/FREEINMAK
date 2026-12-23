@@ -40,3 +40,9 @@ npm run build   # static site in out/
 ```
 
 The site is a static export (`output: "export"`), so it can be hosted on Vercel, Netlify or GitHub Pages.
+
+## Where it is served
+
+- Main address: https://www.mksolutionsind.com/free-invoice-maker (the `kumarbluebill-sudo/mk.solutions` site rewrites that path to this Vercel project).
+- Vercel project address: https://freeinmak-bytb.vercel.app (pushes to `main` deploy here).
+- `next.config.ts` sets `assetPrefix: "/free-invoice-maker"`, and `vercel.json` maps `/free-invoice-maker/*` back to the files, so the same build works on both addresses. Files in `public/` must be referenced as `/free-invoice-maker/<file>`.
