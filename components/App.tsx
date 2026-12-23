@@ -4,7 +4,7 @@ import { calcInvoice, inr } from "@/lib/calc.ts";
 import { uid } from "@/lib/presets.ts";
 import {
   emptyBusiness, loadBusiness, loadDraft, loadInvoices, newInvoice,
-  saveBusiness, saveDraft, saveInvoices, today,
+  saveBusiness, saveDraft, saveInvoices, setStorageOwner, today,
 } from "@/lib/storage.ts";
 import type { Business, Invoice } from "@/lib/types.ts";
 import BusinessForm from "./BusinessForm";
@@ -12,23 +12,24 @@ import InvoiceForm from "./InvoiceForm";
 import InvoicePreview from "./InvoicePreview";
 import SavedList from "./SavedList";
 import DownloadSheet from "./DownloadSheet";
-import ThemePicker from "./ThemePicker";
+import DesignPicker from "./DesignPicker";
+import type { Account } from "./AuthGate";
 import type { FormPart } from "./InvoiceForm";
 
-type Tab = "business" | FormPart | "theme" | "saved";
+type Tab = "business" | FormPart | "design" | "saved";
 const TABS: [Tab, string][] = [
   ["business", "My business"],
   ["invoice", "Invoice"],
-  ["customer", "Customer and trip"],
+  ["customer", "Customer"],
   ["charges", "Charges"],
   ["payment", "Payment"],
-  ["theme", "Theme"],
+  ["design", "Design"],
   ["saved", "Saved"],
 ];
 const isFormPart = (t: Tab): t is FormPart => t === "invoice" || t === "customer" || t === "charges" || t === "payment";
 const SHEET_PX = 794; // 210mm at 96dpi
 
-export default function App() {
+export default function App({ account, onSignOut }: { account: Account; onSignOut: () => void }) {
   const [ready, setReady] = useState(false);
   const [biz, setBiz] = useState<Business>(emptyBusiness);
   const [inv, setInv] = useState<Invoice>(() => newInvoice(emptyBusiness()));
@@ -41,13 +42,26 @@ export default function App() {
 
   // Load saved data once in the browser.
   useEffect(() => {
-    const b = loadBusiness();
+    setStorageOwner(account.id);
+    const loaded = loadBusiness();
+    const b = {
+      ...loaded,
+      name: loaded.name || account.business,
+      phone: loaded.phone || account.phone,
+      email: loaded.email || account.email,
+    };
     setBiz(b);
     setList(loadInvoices());
     setInv(loadDraft() ?? newInvoice(b));
     if (!b.name) setTab("business");
     setReady(true);
-  }, []);
+  }, [account.id, account.business, account.phone, account.email]);
+
+  // Changing the business type in My business also switches the open invoice.
+  const updateBiz = (next: Business) => {
+    if (next.bizType !== biz.bizType) setInv((cur) => ({ ...cur, bizType: next.bizType }));
+    setBiz(next);
+  };
 
   useEffect(() => { if (ready) saveDraft(inv); }, [inv, ready]);
   useEffect(() => { if (ready) saveBusiness(biz); }, [biz, ready]);
@@ -149,6 +163,7 @@ export default function App() {
           <button type="button" className="ghost hide-sm" onClick={() => duplicate(inv)}>Copy</button>
           <button type="button" className="hide-sm" onClick={save}>Save invoice</button>
           <button type="button" className="primary hide-sm" onClick={() => setSheet(true)}>Download</button>
+          <button type="button" className="ghost hide-sm acct" onClick={onSignOut} title={account.email}>Sign out</button>
         </div>
       </header>
 
@@ -173,8 +188,24 @@ export default function App() {
             </div>
             <div className="pane" key={tab}>
               {isFormPart(tab) && <InvoiceForm inv={inv} biz={biz} onChange={setInv} only={tab} />}
-              {tab === "business" && <BusinessForm biz={biz} onChange={setBiz} />}
-              {tab === "theme" && <ThemePicker value={biz.theme} onChange={(theme) => setBiz({ ...biz, theme })} />}
+              {tab === "business" && <BusinessForm biz={biz} onChange={updateBiz} />}
+              {tab === "business" && (
+                <section className="card acctcard">
+                  <div className="cardhead"><b>Your account</b></div>
+                  <div className="row between">
+                    <span className="hint">{account.name ? `${account.name} · ` : ""}{account.email}</span>
+                    <button type="button" className="ghost" onClick={onSignOut}>Sign out</button>
+                  </div>
+                </section>
+              )}
+              {tab === "design" && (
+                <DesignPicker
+                  layout={biz.layout}
+                  theme={biz.theme}
+                  onLayout={(layout) => setBiz({ ...biz, layout })}
+                  onTheme={(theme) => setBiz({ ...biz, theme })}
+                />
+              )}
               {tab === "saved" && (
                 <SavedList
                   list={list}
@@ -210,18 +241,18 @@ export default function App() {
 
       <section className="no-print about" aria-label="About MK Invoice Maker">
         <div className="about-in">
-          <span className="free">100% free for travel businesses</span>
+          <span className="free">100% free for travel and small businesses</span>
           <h1>GST invoices for travel <span className="grad">in minutes</span></h1>
-          <p className="sub">A free tool for travel agents, tour operators and hotels. Add your logo and business details once, fill in the booking, and send a clean invoice in the format your customer wants.</p>
+          <p className="sub">A free tool for travel agents, tour operators, hotels, resorts and other small businesses. Add your logo, signature and business details once, fill in the booking, and send a clean invoice in the format your customer wants.</p>
           <ul className="feat">
-            <li><Icon d="M3 4h18v16H3zM7 9h6M7 13h10M7 17h4" /><span><b>Your brand on every invoice</b>Logo, GSTIN, PAN, bank details and UPI QR</span></li>
+            <li><Icon d="M3 4h18v16H3zM7 9h6M7 13h10M7 17h4" /><span><b>Your brand on every invoice</b>Logo, signature, GSTIN, PAN, bank details and UPI QR</span></li>
             <li><Icon d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /><span><b>GST worked out</b>CGST and SGST or IGST, hotel 5% or 18%, TCS on overseas tours</span></li>
             <li><Icon d="M12 3v12M7 10l5 5 5-5M5 21h14" /><span><b>Seven ways to send</b>PDF, Word, image, Excel sheet, WhatsApp text and print</span></li>
-            <li><Icon d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18" /><span><b>6 professional themes</b>Navy, teal, charcoal, bold, emerald and royal gold</span></li>
-            <li><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /><span><b>Saved in your browser</b>Copy any invoice for the next booking</span></li>
+            <li><Icon d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18" /><span><b>6 designs, 13 colours</b>Classic, modern band, minimal, GST boxed, elegant and side stripe</span></li>
+            <li><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /><span><b>Saved in your browser</b>Copy any invoice for the next booking, mark paid</span></li>
             <li><Icon d="M7 2h10v20H7zM11 18h2" /><span><b>Phone and laptop</b>On phones, switch between Edit and Preview</span></li>
           </ul>
-          <p className="about-foot">No sign-up. Your details stay in this browser. Tax rates are defaults, so check them with your tax adviser. Made by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, who also make the free <a href="https://www.mksolutionsind.com/free-itinerary-maker" target="_blank" rel="noopener">MK Itinerary Maker</a>.</p>
+          <p className="about-foot">Free account, nothing to install. Your invoices stay in this browser. Tax rates are defaults, so check them with your tax adviser. Made by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, who also make the free <a href="https://www.mksolutionsind.com/free-itinerary-maker" target="_blank" rel="noopener">MK Itinerary Maker</a>.</p>
         </div>
       </section>
 

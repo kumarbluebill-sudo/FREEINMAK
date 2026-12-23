@@ -1,12 +1,12 @@
 "use client";
-import { calcInvoice, inr, nightsBetween } from "./calc.ts";
-import { DOC_TITLES, fmtDate } from "./invoiceText.ts";
+import { calcInvoice, inr } from "./calc.ts";
+import { DOC_TITLES, fmtDate, tripBlock } from "./invoiceText.ts";
 import { stateName } from "./states.ts";
 import { THEMES } from "./themes.ts";
 import { rupeesInWords } from "./words.ts";
 import type { Business, Invoice } from "./types.ts";
 
-async function logoImage(src: string) {
+async function logoImage(src: string, maxW = 140, maxH = 60) {
   const m = /^data:image\/(png|jpeg|jpg|gif|bmp|webp|svg\+xml)/.exec(src || "");
   if (!m) return null;
   const img = new Image();
@@ -26,7 +26,7 @@ async function logoImage(src: string) {
   const data = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
   const w = img.naturalWidth || 300, h = img.naturalHeight || 120;
-  const k = Math.min(140 / w, 60 / h);
+  const k = Math.min(maxW / w, maxH / h, 1.5);
   return { data, type, width: Math.round(w * k), height: Math.round(h * k) };
 }
 
@@ -93,18 +93,12 @@ export async function makeDocx(inv: Invoice, biz: Business): Promise<Blob> {
   if (c.gstin) bill.push(para(`GSTIN: ${c.gstin}`, { bold: true }));
   if (c.pan) bill.push(para(`PAN: ${c.pan}`));
 
-  const tr = inv.trip;
-  const pax = [tr.adults && `${tr.adults} Adult${tr.adults > 1 ? "s" : ""}`, tr.children && `${tr.children} Child${tr.children > 1 ? "ren" : ""}`, tr.infants && `${tr.infants} Infant${tr.infants > 1 ? "s" : ""}`].filter(Boolean).join(", ");
-  const nights = nightsBetween(tr.checkIn, tr.checkOut);
-  const tripRows: [string, string][] = (inv.bizType === "hotel"
-    ? [["Booking ref", tr.bookingRef], ["Check-in", fmtDate(tr.checkIn)], ["Check-out", fmtDate(tr.checkOut)], ["Nights", nights ? String(nights) : ""], ["Rooms", tr.rooms ? String(tr.rooms) : ""], ["Room type", tr.roomType], ["Room no.", tr.roomNos], ["Meal plan", tr.plan], ["Guests", pax]]
-    : [["Booking ref / PNR", tr.bookingRef], ["Destination", tr.destination], ["Travel from", fmtDate(tr.startDate)], ["Travel to", fmtDate(tr.endDate)], ["Travellers", pax]]) as [string, string][];
-  const tripInfo = [para(inv.bizType === "hotel" ? "Stay details" : "Trip details", { bold: true, color: th.accent.slice(1), size: 17 }), ...tripRows.filter(([, v]) => v).map(([k, v]) => para(`${k}: ${v}`))];
-  const passengers = tr.passengers.split("\n").map((s) => s.trim()).filter(Boolean);
-  if (passengers.length) tripInfo.push(para(`${inv.bizType === "hotel" ? "Guest names" : "Passengers"}: ${passengers.join(", ")}`));
+  const tb = tripBlock(inv);
+  const tripInfo = [para(tb.title, { bold: true, color: th.accent.slice(1), size: 17 }), ...tb.rows.map(([k, v]) => para(`${k}: ${v}`))];
+  if (tb.names.length) tripInfo.push(para(`${tb.namesLabel}: ${tb.names.join(", ")}`));
   const parties = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, borders: noBorders, rows: [new TableRow({ children: [cell(bill, { width: 50, borders: noBorders }), cell(tripInfo.length > 1 ? tripInfo : [para("")], { width: 50, borders: noBorders })] })] });
 
-  const headCells = ["#", "Description", "SAC", "Qty", "Rate", showGst ? "Taxable" : "Amount", ...(showGst ? ["GST", "Total"] : [])];
+  const headCells = ["#", "Description", "HSN/SAC", "Qty", "Rate", showGst ? "Taxable" : "Amount", ...(showGst ? ["GST", "Total"] : [])];
   const numCol = (i: number) => i >= 3;
   const widths = showGst ? [5, 33, 10, 9, 12, 12, 7, 12] : [5, 45, 12, 10, 14, 14];
   const hdr = new TableRow({ tableHeader: true, children: headCells.map((h, i) => cell([para(h, { bold: true, color: PRIMARY, right: numCol(i), size: 17 })], { fill: th.tint.slice(1), width: widths[i] })) });
@@ -144,7 +138,11 @@ export async function makeDocx(inv: Invoice, biz: Business): Promise<Blob> {
     kids.push(para("Bank details", { bold: true, color: th.accent.slice(1), size: 17, after: 40 }));
     bank.forEach((b) => kids.push(para(b)));
   }
-  kids.push(new Paragraph({ spacing: { before: 400 } }), para(`For ${biz.name || "your business"}`, { right: true }), new Paragraph({ spacing: { before: 500 } }), para(biz.signatory || "Authorised signatory", { right: true }));
+  const sig = biz.signature ? await logoImage(biz.signature, 160, 55) : null;
+  kids.push(new Paragraph({ spacing: { before: 400 } }), para(`For ${biz.name || "your business"}`, { right: true }));
+  if (sig) kids.push(new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 80, after: 40 }, children: [new ImageRun({ type: sig.type, data: sig.data, transformation: { width: sig.width, height: sig.height } })] }));
+  else kids.push(new Paragraph({ spacing: { before: 500 } }));
+  kids.push(para(biz.signatory || "Authorised signatory", { right: true }));
   if (biz.terms) {
     kids.push(para("Terms", { bold: true, color: th.accent.slice(1), size: 17, after: 40 }));
     biz.terms.split("\n").filter(Boolean).forEach((l) => kids.push(para(l, { size: 17 })));

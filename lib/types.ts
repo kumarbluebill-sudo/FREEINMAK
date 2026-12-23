@@ -1,5 +1,9 @@
-export type BizType = "agency" | "tour" | "hotel";
-export type ThemeKey = "navy" | "teal" | "charcoal" | "bold" | "emerald" | "royal";
+export type BizType = "agency" | "tour" | "hotel" | "resort" | "other";
+export type ThemeKey =
+  | "navy" | "teal" | "charcoal" | "bold" | "emerald" | "royal"
+  | "maroon" | "saffron" | "purple" | "sky" | "rose" | "black" | "terracotta";
+/** Invoice page design (the arrangement of the page, not its colours). */
+export type LayoutKey = "classic" | "modern" | "minimal" | "boxed" | "elegant" | "stripe";
 export type DocType = "tax" | "proforma" | "bos";
 
 export type ItemKind =
@@ -16,6 +20,8 @@ export type ItemKind =
   | "food"
   | "extra_bed"
   | "laundry"
+  | "service"
+  | "goods"
   | "other";
 
 export interface Business {
@@ -41,6 +47,8 @@ export interface Business {
   nextNumber: number;
   bizType: BizType;
   theme: ThemeKey; // invoice colours
+  layout: LayoutKey; // invoice page design
+  signature: string; // data URL (transparent PNG)
 }
 
 export interface Customer {
@@ -102,5 +110,6 @@ export interface Invoice {
   advance: number;
   roundOff: boolean;
   notes: string;
+  paid?: boolean; // shows a PAID stamp
   updatedAt: number;
 }

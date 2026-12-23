@@ -1,9 +1,22 @@
 import { STARTER_ITEMS, newItem, uid } from "./presets.ts";
 import type { BizType, Business, Customer, Invoice, Trip } from "./types.ts";
 
-const K_BIZ = "fim.business.v1";
-const K_INV = "fim.invoices.v1";
-const K_DRAFT = "fim.draft.v1";
+const B_BIZ = "fim.business.v1";
+const B_INV = "fim.invoices.v1";
+const B_DRAFT = "fim.draft.v1";
+
+// Each signed-in account keeps its own data in this browser. Data saved before sign-in
+// (the old keys without an account id) is picked up the first time an account opens.
+let owner = "";
+export const setStorageOwner = (id: string) => { owner = id; };
+const key = (base: string) => (owner ? `${base}:${owner}` : base);
+function rawGet(base: string): string | null {
+  try {
+    return localStorage.getItem(key(base)) ?? (owner ? localStorage.getItem(base) : null);
+  } catch {
+    return null;
+  }
+}
 
 export const emptyBusiness = (): Business => ({
   name: "",
@@ -29,6 +42,8 @@ export const emptyBusiness = (): Business => ({
   nextNumber: 1,
   bizType: "tour",
   theme: "navy",
+  layout: "classic",
+  signature: "",
 });
 
 export const emptyCustomer = (): Customer => ({
@@ -67,42 +82,42 @@ export function newInvoice(biz: Business, bizType: BizType = biz.bizType): Invoi
   };
 }
 
-function read<T>(key: string, fallback: T): T {
+function read<T>(base: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = rawGet(base);
     return raw ? { ...(fallback as object), ...JSON.parse(raw) } as T : fallback;
   } catch {
     return fallback;
   }
 }
 
-function write(key: string, value: unknown) {
+function write(base: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key(base), JSON.stringify(value));
   } catch {
     /* storage full or blocked: the app still works for this session */
   }
 }
 
-export const loadBusiness = (): Business => ({ ...emptyBusiness(), ...read<Partial<Business>>(K_BIZ, {}) });
-export const saveBusiness = (b: Business) => write(K_BIZ, b);
+export const loadBusiness = (): Business => ({ ...emptyBusiness(), ...read<Partial<Business>>(B_BIZ, {}) });
+export const saveBusiness = (b: Business) => write(B_BIZ, b);
 
 export function loadInvoices(): Invoice[] {
   try {
-    const raw = localStorage.getItem(K_INV);
+    const raw = rawGet(B_INV);
     return raw ? (JSON.parse(raw) as Invoice[]) : [];
   } catch {
     return [];
   }
 }
-export const saveInvoices = (list: Invoice[]) => write(K_INV, list);
+export const saveInvoices = (list: Invoice[]) => write(B_INV, list);
 
 export function loadDraft(): Invoice | null {
   try {
-    const raw = localStorage.getItem(K_DRAFT);
+    const raw = rawGet(B_DRAFT);
     return raw ? (JSON.parse(raw) as Invoice) : null;
   } catch {
     return null;
   }
 }
-export const saveDraft = (inv: Invoice) => write(K_DRAFT, inv);
+export const saveDraft = (inv: Invoice) => write(B_DRAFT, inv);

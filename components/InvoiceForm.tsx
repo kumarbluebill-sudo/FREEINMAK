@@ -1,6 +1,6 @@
 "use client";
 import { calcInvoice, effectiveGstRate, inr, nightsBetween } from "@/lib/calc.ts";
-import { BIZ_LABEL, HOTEL_RATE_LIMIT, KINDS_BY_BIZ, PRESETS, newItem, presetFor } from "@/lib/presets.ts";
+import { BIZ_LABEL, HOTEL_RATE_LIMIT, KINDS_BY_BIZ, PRESETS, isStay, newItem, presetFor } from "@/lib/presets.ts";
 import { isValidGstin, stateFromGstin } from "@/lib/states.ts";
 import type { BizType, Business, Customer, Invoice, Item, ItemKind, Trip } from "@/lib/types.ts";
 import { Area, Check, Num, Select, StateSelect, Text } from "./ui";
@@ -103,8 +103,15 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
 
       {show("customer") && (
       <section className="card">
-        <h3>{inv.bizType === "hotel" ? "Stay details" : "Trip details"}</h3>
-        {inv.bizType === "hotel" ? (
+        <h3>{isStay(inv.bizType) ? "Stay details" : inv.bizType === "other" ? "Order details (optional)" : "Trip details"}</h3>
+        {inv.bizType === "other" ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Text label="Reference / PO no." value={inv.trip.bookingRef} onChange={(v) => setTrip("bookingRef", v)} />
+            <Text label="Place / site" value={inv.trip.destination} onChange={(v) => setTrip("destination", v)} />
+            <Text label="From date" type="date" value={inv.trip.startDate} onChange={(v) => setTrip("startDate", v)} />
+            <Text label="To date" type="date" value={inv.trip.endDate} onChange={(v) => setTrip("endDate", v)} />
+          </div>
+        ) : isStay(inv.bizType) ? (
           <div className="grid grid-cols-2 gap-3">
             <Text label="Booking ref" value={inv.trip.bookingRef} onChange={(v) => setTrip("bookingRef", v)} />
             <Text label="Room type" placeholder="Deluxe double" value={inv.trip.roomType} onChange={(v) => setTrip("roomType", v)} />
@@ -124,7 +131,7 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
                 { value: "AP (all meals)", label: "AP (all meals)" },
               ]}
             />
-            <div className="field"><span>Nights</span><div className="input bg-[#f7f9fd]">{nights || "—"}</div></div>
+            <div className="field"><span>Nights</span><div className="input readonly">{nights || "—"}</div></div>
             <Num label="Adults" value={inv.trip.adults} onChange={(n) => setTrip("adults", n)} step="1" />
             <Num label="Children" value={inv.trip.children} onChange={(n) => setTrip("children", n)} step="1" />
             <Area label="Guest names (one per line)" className="col-span-2" rows={2} value={inv.trip.passengers} onChange={(v) => setTrip("passengers", v)} />
@@ -154,53 +161,57 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
             const p = presetFor(it.kind);
             const rate = inv.docType === "bos" ? 0 : effectiveGstRate(it);
             return (
-              <div key={it.id} className="rounded-xl bg-[#f7f9fd] p-3">
-                <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                  <Select label={`Line ${idx + 1}`} className="col-span-2 sm:col-span-2" value={it.kind} onChange={(v) => changeKind(it.id, v as ItemKind)} options={kindOptions} />
-                  <Text label="Description" className="col-span-2 sm:col-span-4" value={it.description} onChange={(v) => setItem(it.id, { description: v })} />
-                  <Num label={it.kind === "hotel_room" ? "Room-nights" : "Qty"} value={it.qty} onChange={(n) => setItem(it.id, { qty: n })} />
-                  <Text label="Unit" value={it.unit} onChange={(v) => setItem(it.id, { unit: v })} />
-                  <Num label={it.kind === "hotel_room" ? "Tariff / night" : "Rate (₹)"} value={it.rate} onChange={(n) => setItem(it.id, { rate: n })} />
-                  <Num label="Discount (₹)" value={it.discount} onChange={(n) => setItem(it.id, { discount: n })} />
-                  <Text label="SAC" value={it.sac} onChange={(v) => setItem(it.id, { sac: v })} />
+              <div key={it.id} className="lineitem">
+                <div className="linehead">
+                  <b>Line {idx + 1}</b>
+                  <div className="lineactions">
+                    <button type="button" aria-label="Move up" className="iconbtn" disabled={idx === 0} onClick={() => moveItem(it.id, -1)}>↑</button>
+                    <button type="button" aria-label="Move down" className="iconbtn" disabled={idx === inv.items.length - 1} onClick={() => moveItem(it.id, 1)}>↓</button>
+                    <button type="button" className="iconbtn danger" onClick={() => removeItem(it.id)}>Remove</button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-6 gap-x-2 gap-y-3">
+                  <Select label="Charge type" className="col-span-6" value={it.kind} onChange={(v) => changeKind(it.id, v as ItemKind)} options={kindOptions} />
+                  <Text label="Description" className="col-span-6" value={it.description} onChange={(v) => setItem(it.id, { description: v })} />
+                  <Num label={it.kind === "hotel_room" ? "Room-nights" : "Qty"} className="col-span-2" value={it.qty} onChange={(n) => setItem(it.id, { qty: n })} />
+                  <Text label="Unit" className="col-span-2" value={it.unit} onChange={(v) => setItem(it.id, { unit: v })} />
+                  <Num label={it.kind === "hotel_room" ? "Tariff / night" : "Rate (₹)"} className="col-span-2" value={it.rate} onChange={(n) => setItem(it.id, { rate: n })} />
+                  <Num label="Discount (₹)" className="col-span-2" value={it.discount} onChange={(n) => setItem(it.id, { discount: n })} />
+                  <Text label="HSN / SAC" className="col-span-2" value={it.sac} onChange={(v) => setItem(it.id, { sac: v })} />
                   {it.kind === "hotel_room" && it.autoGst && !it.passThrough ? (
-                    <div className="field"><span>GST</span><div className="input bg-white">{rate}% auto</div></div>
+                    <div className="field col-span-2"><span>GST</span><div className="input readonly">{rate}% auto</div></div>
                   ) : (
                     <Select
                       label="GST %"
+                      className="col-span-2"
                       value={String(it.passThrough ? 0 : it.gstRate)}
                       onChange={(v) => setItem(it.id, { gstRate: Number(v) })}
                       options={GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
                     />
                   )}
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
+                <div className="linechecks">
                   <Check label="Collected on customer's behalf (no GST)" checked={it.passThrough} onChange={(v) => setItem(it.id, { passThrough: v })} />
                   {it.kind === "hotel_room" && (
                     <Check label={`Auto GST by tariff (≤ ₹${HOTEL_RATE_LIMIT.toLocaleString("en-IN")} = 5%)`} checked={it.autoGst} onChange={(v) => setItem(it.id, { autoGst: v })} />
                   )}
                   {it.kind === "hotel_room" && nights > 0 && (
-                    <button type="button" className="text-sm underline text-[#1769c2]" onClick={() => setItem(it.id, { qty: nights * Math.max(1, inv.trip.rooms || 1) })}>
+                    <button type="button" className="linklike" onClick={() => setItem(it.id, { qty: nights * Math.max(1, inv.trip.rooms || 1) })}>
                       Use {nights * Math.max(1, inv.trip.rooms || 1)} room-nights from stay
                     </button>
                   )}
-                  <span className="ml-auto text-sm font-semibold tabular-nums">{inr(t.lines[idx]?.total ?? 0)}</span>
+                  <span className="linetotal">{inr(t.lines[idx]?.total ?? 0)}</span>
                 </div>
-                <div className="flex items-start gap-2 mt-1">
-                  <p className="text-xs text-[#4b587a] flex-1">{p.hint}</p>
-                  <button type="button" aria-label="Move up" className="btn btn-ghost !min-h-8 !px-2" onClick={() => moveItem(it.id, -1)}>↑</button>
-                  <button type="button" aria-label="Move down" className="btn btn-ghost !min-h-8 !px-2" onClick={() => moveItem(it.id, 1)}>↓</button>
-                  <button type="button" className="btn btn-ghost !min-h-8 !px-2 text-red-700" onClick={() => removeItem(it.id)}>Remove</button>
-                </div>
+                <p className="hint linehint">{p.hint}</p>
               </div>
             );
           })}
         </div>
-        <div className="mt-3">
-          <div className="text-xs text-[#4b587a] mb-2">Add a line</div>
-          <div className="flex flex-wrap gap-2">
-            {KINDS_BY_BIZ[inv.bizType].map((k) => (
-              <button key={k} type="button" className="btn !min-h-9 !text-[13px]" onClick={() => addItem(k)}>
+        <div className="addline">
+          <span className="fieldlbl">Add a line</span>
+          <div className="chips">
+            {(KINDS_BY_BIZ[inv.bizType] ?? KINDS_BY_BIZ.other).map((k) => (
+              <button key={k} type="button" className="chip" onClick={() => addItem(k)}>
                 + {presetFor(k).label}
               </button>
             ))}
@@ -214,7 +225,10 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
         <h3>Payment</h3>
         <div className="grid grid-cols-2 gap-3">
           <Num label="Advance received (₹)" value={inv.advance} onChange={(n) => set("advance", n)} />
-          <div className="flex flex-col justify-end"><Check label="Round off total" checked={inv.roundOff} onChange={(v) => set("roundOff", v)} /></div>
+          <div className="flex flex-col justify-end gap-1">
+            <Check label="Round off total" checked={inv.roundOff} onChange={(v) => set("roundOff", v)} />
+            <Check label="Mark as paid (PAID stamp)" checked={!!inv.paid} onChange={(v) => set("paid", v)} />
+          </div>
         </div>
         {hasOverseas && (
           <div className="mt-3 rounded-xl border border-[#d3dcec] bg-[#f7f9fd] p-3">
@@ -222,7 +236,7 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
             {inv.tcsEnabled && (
               <div className="grid grid-cols-2 gap-3 mt-2">
                 <Num label="TCS rate %" value={inv.tcsRate} onChange={(n) => set("tcsRate", n)} />
-                <div className="field"><span>TCS amount</span><div className="input bg-white">{inr(t.tcs)}</div></div>
+                <div className="field"><span>TCS amount</span><div className="input readonly">{inr(t.tcs)}</div></div>
               </div>
             )}
             <p className="text-xs text-[#4b587a] mt-2">

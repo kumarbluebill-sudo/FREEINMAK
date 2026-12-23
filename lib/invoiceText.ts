@@ -1,4 +1,5 @@
-import { calcInvoice, inr } from "./calc.ts";
+import { calcInvoice, inr, nightsBetween } from "./calc.ts";
+import { isStay } from "./presets.ts";
 import { stateName } from "./states.ts";
 import { rupeesInWords } from "./words.ts";
 import type { Business, Invoice } from "./types.ts";
@@ -9,6 +10,53 @@ export const fmtDate = (d: string) => {
   const [y, m, day] = (d || "").split("-");
   return y && m && day ? `${day}-${m}-${y}` : d;
 };
+
+export function paxText(tr: Invoice["trip"]): string {
+  return [
+    tr.adults ? `${tr.adults} Adult${tr.adults > 1 ? "s" : ""}` : "",
+    tr.children ? `${tr.children} Child${tr.children > 1 ? "ren" : ""}` : "",
+    tr.infants ? `${tr.infants} Infant${tr.infants > 1 ? "s" : ""}` : "",
+  ].filter(Boolean).join(", ");
+}
+
+/** Heading and filled rows of the trip / stay / booking box, shared by the preview and the Word file. */
+export function tripBlock(inv: Invoice): { title: string; rows: [string, string][]; namesLabel: string; names: string[] } {
+  const tr = inv.trip;
+  const pax = paxText(tr);
+  const names = tr.passengers.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (isStay(inv.bizType)) {
+    const nights = nightsBetween(tr.checkIn, tr.checkOut);
+    const rows: [string, string][] = [
+      ["Booking ref", tr.bookingRef],
+      ["Check-in", fmtDate(tr.checkIn)],
+      ["Check-out", fmtDate(tr.checkOut)],
+      ["Nights", nights ? String(nights) : ""],
+      ["Rooms", tr.rooms ? String(tr.rooms) : ""],
+      ["Room type", tr.roomType],
+      ["Room no.", tr.roomNos],
+      ["Meal plan", tr.plan],
+      ["Guests", pax],
+    ];
+    return { title: "Stay details", rows: rows.filter(([, v]) => v), namesLabel: "Guest names", names };
+  }
+  if (inv.bizType === "other") {
+    const rows: [string, string][] = [
+      ["Reference / PO", tr.bookingRef],
+      ["Place", tr.destination],
+      ["From", fmtDate(tr.startDate)],
+      ["To", fmtDate(tr.endDate)],
+    ];
+    return { title: "Order details", rows: rows.filter(([, v]) => v), namesLabel: "Contact names", names };
+  }
+  const rows: [string, string][] = [
+    ["Booking ref / PNR", tr.bookingRef],
+    ["Destination", tr.destination],
+    ["Travel from", fmtDate(tr.startDate)],
+    ["Travel to", fmtDate(tr.endDate)],
+    ["Travellers", pax],
+  ];
+  return { title: "Trip details", rows: rows.filter(([, v]) => v), namesLabel: "Passengers", names };
+}
 
 /** A short message with WhatsApp formatting (*bold*), to send with or instead of the PDF. */
 export function whatsappText(inv: Invoice, biz: Business): string {

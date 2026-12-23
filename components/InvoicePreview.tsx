@@ -1,37 +1,32 @@
 "use client";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { calcInvoice, inr, nightsBetween } from "@/lib/calc.ts";
+import { calcInvoice, inr } from "@/lib/calc.ts";
+import { DOC_TITLES, fmtDate, tripBlock } from "@/lib/invoiceText.ts";
 import { stateName } from "@/lib/states.ts";
 import { rupeesInWords } from "@/lib/words.ts";
-import { themeVars } from "@/lib/themes.ts";
+import { LAYOUTS, themeVars } from "@/lib/themes.ts";
 import type { Business, Invoice } from "@/lib/types.ts";
 
-const TITLES = { tax: "Tax Invoice", proforma: "Proforma Invoice", bos: "Bill of Supply" } as const;
-
-const fmtDate = (d: string) => {
-  if (!d) return "";
-  const [y, m, day] = d.split("-");
-  return y && m && day ? `${day}-${m}-${y}` : d;
-};
-
+/**
+ * The A4 invoice. One set of markup with plain class names; each layout
+ * (classic, modern, minimal, boxed, elegant, stripe) is a CSS skin in globals.css,
+ * so every layout prints and downloads the same way.
+ */
 export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Business }) {
   const t = calcInvoice(inv, biz.state);
   const [qr, setQr] = useState("");
+  const layout = LAYOUTS[biz.layout] ? biz.layout : "classic";
   const showGst = inv.docType !== "bos";
   const anyDiscount = inv.items.some((i) => i.discount > 0);
+  const anySac = inv.items.some((i) => i.sac);
   const hasPass = t.passThrough > 0;
-  const trip = inv.trip;
-  const nights = nightsBetween(trip.checkIn, trip.checkOut);
-  const pax = [
-    trip.adults ? `${trip.adults} Adult${trip.adults > 1 ? "s" : ""}` : "",
-    trip.children ? `${trip.children} Child${trip.children > 1 ? "ren" : ""}` : "",
-    trip.infants ? `${trip.infants} Infant${trip.infants > 1 ? "s" : ""}` : "",
-  ].filter(Boolean).join(", ");
+  const tb = tripBlock(inv);
   const amountDue = t.balance > 0 ? t.balance : t.grandTotal;
+  const title = DOC_TITLES[inv.docType];
 
   useEffect(() => {
-    if (!biz.upi || amountDue <= 0) {
+    if (!biz.upi || amountDue <= 0 || inv.paid) {
       setQr("");
       return;
     }
@@ -39,107 +34,98 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
       `upi://pay?pa=${encodeURIComponent(biz.upi)}&pn=${encodeURIComponent(biz.name || "Payee")}` +
       `&am=${amountDue.toFixed(2)}&cu=INR&tn=${encodeURIComponent("Invoice " + inv.number)}`;
     QRCode.toDataURL(url, { margin: 1, width: 220 }).then(setQr).catch(() => setQr(""));
-  }, [biz.upi, biz.name, amountDue, inv.number]);
+  }, [biz.upi, biz.name, amountDue, inv.number, inv.paid]);
 
-  const tripRows: [string, string][] =
-    inv.bizType === "hotel"
-      ? [
-          ["Booking ref", trip.bookingRef],
-          ["Check-in", fmtDate(trip.checkIn)],
-          ["Check-out", fmtDate(trip.checkOut)],
-          ["Nights", nights ? String(nights) : ""],
-          ["Rooms", trip.rooms ? String(trip.rooms) : ""],
-          ["Room type", trip.roomType],
-          ["Room no.", trip.roomNos],
-          ["Meal plan", trip.plan],
-          ["Guests", pax],
-        ]
-      : [
-          ["Booking ref / PNR", trip.bookingRef],
-          ["Destination", trip.destination],
-          ["Travel from", fmtDate(trip.startDate)],
-          ["Travel to", fmtDate(trip.endDate)],
-          ["Travellers", pax],
-        ];
-  const tripShown = tripRows.filter(([, v]) => v);
-  const passengers = trip.passengers.split("\n").map((s) => s.trim()).filter(Boolean);
+  const contact = [biz.phone, biz.email, biz.website].filter(Boolean);
+  const ids = [biz.gstin && `GSTIN: ${biz.gstin}`, biz.pan && `PAN: ${biz.pan}`].filter(Boolean);
+  const c = inv.customer;
+  const hasBank = !!(biz.bankName || biz.accountNo || biz.upi);
 
   return (
-    <div className="sheet" id="invoice-sheet" style={themeVars(biz.theme) as React.CSSProperties}>
-      {/* Header */}
-      <div className="flex justify-between gap-6 pb-4 border-b-2 border-[var(--inv-primary)]">
-        <div className="flex gap-3">
-          {biz.logo && <img src={biz.logo} alt="" className="h-16 w-auto max-w-[120px] object-contain" />}
-          <div>
-            <div className="font-display text-[20px] font-bold leading-tight text-[var(--inv-primary)]">{biz.name || "Your business name"}</div>
-            {biz.tagline && <div className="text-[#4b587a]">{biz.tagline}</div>}
-            <div className="whitespace-pre-line mt-1">{biz.address}</div>
+    <div className={`sheet lay-${layout}`} id="invoice-sheet" style={themeVars(biz.theme) as React.CSSProperties}>
+      {inv.paid && <div className="paidstamp" aria-label="Paid">PAID</div>}
+
+      <div className="boxtitle">
+        <span>{title}</span>
+        <small>Original for recipient</small>
+      </div>
+
+      {/* Header: business on one side, document title and numbers on the other */}
+      <header className="hdr">
+        <div className="hdr-biz">
+          {biz.logo && (
+            <div className="logo-box">
+              <img src={biz.logo} alt="" />
+            </div>
+          )}
+          <div className="biz">
+            <div className="bizname">{biz.name || "Your business name"}</div>
+            {biz.tagline && <div className="tagline">{biz.tagline}</div>}
+            {biz.address && <div className="pre">{biz.address}</div>}
             {biz.state && <div>State: {stateName(biz.state)} ({biz.state})</div>}
-            <div>
-              {[biz.phone, biz.email, biz.website].filter(Boolean).join(" · ")}
-            </div>
-            <div className="font-medium">
-              {[biz.gstin && `GSTIN: ${biz.gstin}`, biz.pan && `PAN: ${biz.pan}`].filter(Boolean).join("   ")}
-            </div>
+            {contact.length > 0 && <div>{contact.join("  ·  ")}</div>}
+            {ids.length > 0 && <div className="ids">{ids.join("   ")}</div>}
             {biz.licence && <div>{biz.licence}</div>}
           </div>
         </div>
-        <div className="text-right shrink-0">
-          <div className="font-display text-[24px] font-bold text-[var(--inv-primary)]">{TITLES[inv.docType]}</div>
-          <table className="mt-2 ml-auto !w-auto">
-            <tbody>
-              <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4b587a]">Invoice no.</td><td className="!border-0 !p-0 font-semibold">{inv.number}</td></tr>
-              <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4b587a]">Date</td><td className="!border-0 !p-0">{fmtDate(inv.date)}</td></tr>
-              {inv.dueDate && <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4b587a]">Due date</td><td className="!border-0 !p-0">{fmtDate(inv.dueDate)}</td></tr>}
-              {inv.placeOfSupply && (
-                <tr><td className="!border-0 !py-0 !pl-0 !pr-3 text-[#4b587a]">Place of supply</td><td className="!border-0 !p-0">{stateName(inv.placeOfSupply)} ({inv.placeOfSupply})</td></tr>
-              )}
-            </tbody>
-          </table>
+        <div className="hdr-doc">
+          <div className="doctitle">{title}</div>
+          <dl className="meta">
+            <div><dt>Invoice no.</dt><dd className="strong">{inv.number}</dd></div>
+            <div><dt>Date</dt><dd>{fmtDate(inv.date)}</dd></div>
+            {inv.dueDate && <div><dt>Due date</dt><dd>{fmtDate(inv.dueDate)}</dd></div>}
+            {inv.placeOfSupply && <div><dt>Place of supply</dt><dd>{stateName(inv.placeOfSupply)} ({inv.placeOfSupply})</dd></div>}
+          </dl>
         </div>
-      </div>
+      </header>
 
-      {/* Bill to + trip */}
-      <div className="grid grid-cols-2 gap-6 py-4">
-        <div>
-          <div className="text-[10.5px] font-semibold text-[var(--inv-accent)] mb-1">Bill to</div>
-          <div className="font-semibold text-[13px]">{inv.customer.name || "Customer name"}</div>
-          {inv.customer.company && <div>{inv.customer.company}</div>}
-          <div className="whitespace-pre-line">{inv.customer.address}</div>
-          {inv.customer.state && <div>State: {stateName(inv.customer.state)} ({inv.customer.state})</div>}
-          <div>{[inv.customer.phone, inv.customer.email].filter(Boolean).join(" · ")}</div>
-          {inv.customer.gstin && <div className="font-medium">GSTIN: {inv.customer.gstin}</div>}
-          {inv.customer.pan && <div>PAN: {inv.customer.pan}</div>}
+      {/* Bill to + trip / stay */}
+      <section className="parties">
+        <div className="party">
+          <div className="lbl">Bill to</div>
+          <div className="pname">{c.name || "Customer name"}</div>
+          {c.company && <div>{c.company}</div>}
+          {c.address && <div className="pre">{c.address}</div>}
+          {c.state && <div>State: {stateName(c.state)} ({c.state})</div>}
+          {(c.phone || c.email) && <div>{[c.phone, c.email].filter(Boolean).join("  ·  ")}</div>}
+          {c.gstin && <div className="ids">GSTIN: {c.gstin}</div>}
+          {c.pan && <div>PAN: {c.pan}</div>}
         </div>
-        {(tripShown.length > 0 || passengers.length > 0) && (
-          <div>
-            <div className="text-[10.5px] font-semibold text-[var(--inv-accent)] mb-1">
-              {inv.bizType === "hotel" ? "Stay details" : "Trip details"}
-            </div>
-            <table>
-              <tbody>
-                {tripShown.map(([k, v]) => (
-                  <tr key={k}><td className="!py-0 !pl-0 !pr-3 !border-0 text-[#4b587a] w-[40%]">{k}</td><td className="!p-0 !border-0">{v}</td></tr>
+        {(tb.rows.length > 0 || tb.names.length > 0) ? (
+          <div className="party">
+            <div className="lbl">{tb.title}</div>
+            {tb.rows.length > 0 && (
+              <dl className="kv">
+                {tb.rows.map(([k, v]) => (
+                  <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
                 ))}
-              </tbody>
-            </table>
-            {passengers.length > 0 && (
-              <div className="mt-1">
-                <span className="text-[#4b587a]">{inv.bizType === "hotel" ? "Guest names: " : "Passengers: "}</span>
-                {passengers.join(", ")}
-              </div>
+              </dl>
+            )}
+            {tb.names.length > 0 && (
+              <div className="names"><span className="muted">{tb.namesLabel}: </span>{tb.names.join(", ")}</div>
             )}
           </div>
-        )}
-      </div>
+        ) : <div className="party empty" />}
+      </section>
 
       {/* Items */}
-      <table>
+      <table className="items">
+        <colgroup>
+          <col className="c-no" />
+          <col />
+          {anySac && <col className="c-sac" />}
+          <col className="c-qty" />
+          <col className="c-amt" />
+          {anyDiscount && <col className="c-disc" />}
+          <col className="c-amt" />
+          {showGst && <col className="c-gst" />}
+          {showGst && <col className="c-amt" />}
+        </colgroup>
         <thead>
           <tr>
-            <th className="w-6">#</th>
+            <th className="ctr">#</th>
             <th>Description</th>
-            <th>SAC</th>
+            {anySac && <th>HSN/SAC</th>}
             <th className="num">Qty</th>
             <th className="num">Rate</th>
             {anyDiscount && <th className="num">Disc.</th>}
@@ -151,12 +137,12 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
         <tbody>
           {t.lines.map((l, i) => (
             <tr key={l.item.id}>
-              <td>{i + 1}</td>
-              <td>
+              <td className="ctr">{i + 1}</td>
+              <td className="desc">
                 {l.item.description}
                 {l.item.passThrough && <span title="Collected on your behalf"> *</span>}
               </td>
-              <td>{l.item.sac}</td>
+              {anySac && <td>{l.item.sac}</td>}
               <td className="num">{l.item.qty} {l.item.unit}</td>
               <td className="num">{inr(l.item.rate)}</td>
               {anyDiscount && <td className="num">{l.item.discount ? inr(l.item.discount) : ""}</td>}
@@ -169,10 +155,10 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
       </table>
 
       {/* Tax summary + totals */}
-      <div className="grid grid-cols-[1.2fr_1fr] gap-6 mt-4">
-        <div>
+      <section className="sums">
+        <div className="sums-left">
           {showGst && t.taxRows.length > 0 && (
-            <table className="mb-3">
+            <table className="taxtable">
               <thead>
                 <tr>
                   <th>GST rate</th>
@@ -191,10 +177,12 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
               </tbody>
             </table>
           )}
-          <div className="text-[10.5px] font-semibold text-[var(--inv-accent)]">Amount in words</div>
-          <div className="font-medium">{rupeesInWords(t.grandTotal)}</div>
+          <div className="words">
+            <div className="lbl">Amount in words</div>
+            <div className="strong">{rupeesInWords(t.grandTotal)}</div>
+          </div>
         </div>
-        <table>
+        <table className="totals">
           <tbody>
             <tr><td>{showGst ? "Taxable value" : "Service value"}</td><td className="num">{inr(t.taxable)}</td></tr>
             {hasPass && <tr><td>Collected on your behalf *</td><td className="num">{inr(t.passThrough)}</td></tr>}
@@ -204,63 +192,65 @@ export default function InvoicePreview({ inv, biz }: { inv: Invoice; biz: Busine
             {t.tcs > 0 && <tr><td>TCS @ {inv.tcsRate}% on overseas package</td><td className="num">{inr(t.tcs)}</td></tr>}
             {t.roundOff !== 0 && <tr><td>Round off</td><td className="num">{inr(t.roundOff)}</td></tr>}
             <tr className="inv-total">
-              <td className="font-display font-bold text-[13.5px]">Grand total</td>
-              <td className="num font-display font-bold text-[13.5px]">{inr(t.grandTotal)}</td>
+              <td>Grand total</td>
+              <td className="num">{inr(t.grandTotal)}</td>
             </tr>
             {t.advance > 0 && <tr><td>Advance received</td><td className="num">{inr(t.advance)}</td></tr>}
-            {t.advance > 0 && <tr><td className="font-semibold">Balance due</td><td className="num font-semibold">{inr(t.balance)}</td></tr>}
+            {t.advance > 0 && <tr className="due"><td>Balance due</td><td className="num">{inr(t.balance)}</td></tr>}
           </tbody>
         </table>
-      </div>
+      </section>
 
       {/* Notes */}
-      <div className="mt-4 space-y-1 text-[10px] text-[#3a4766]">
+      <div className="notes">
         {hasPass && (
           <p>* Amounts marked * are collected on your behalf and paid to the airline, railway, hotel or other supplier as a pure agent. They are not part of our taxable value.</p>
         )}
         {t.tcs > 0 && (
-          <p>TCS collected under section 394 of the Income-tax Act, 2025 on the sale of an overseas tour programme package{inv.customer.pan ? ` (customer PAN ${inv.customer.pan})` : ""}.</p>
+          <p>TCS collected under section 394 of the Income-tax Act, 2025 on the sale of an overseas tour programme package{c.pan ? ` (customer PAN ${c.pan})` : ""}.</p>
         )}
         {inv.docType === "bos" && <p>Supplier is not charging GST on this bill of supply.</p>}
         {inv.docType === "proforma" && <p>This is a proforma invoice for confirmation and advance payment. A tax invoice will be issued on supply.</p>}
-        {showGst && t.gst > 0 && !biz.gstin && <p className="text-red-700 no-print">Add your GSTIN in My business before charging GST.</p>}
-        {inv.notes && <p className="whitespace-pre-line text-[11px] text-[#111]">{inv.notes}</p>}
+        {showGst && t.gst > 0 && !biz.gstin && <p className="warn no-print">Add your GSTIN in My business before charging GST.</p>}
+        {inv.notes && <p className="pre usernote">{inv.notes}</p>}
       </div>
 
-      {/* Footer: bank, terms, signature */}
-      <div className="grid grid-cols-[1fr_auto_1fr] gap-5 mt-5 pt-4 border-t border-[#e3e9f3] items-start">
-        <div>
-          {(biz.bankName || biz.accountNo) && (
+      {/* Footer: bank, QR, signature */}
+      <footer className="foot">
+        <div className="bank">
+          {hasBank && (
             <>
-              <div className="text-[10.5px] font-semibold text-[var(--inv-accent)] mb-1">Bank details</div>
-              {biz.accountName && <div>A/c name: {biz.accountName}</div>}
-              {biz.bankName && <div>Bank: {biz.bankName}</div>}
-              {biz.accountNo && <div>A/c no: {biz.accountNo}</div>}
-              {biz.ifsc && <div>IFSC: {biz.ifsc}</div>}
+              <div className="lbl">Bank details</div>
+              {biz.accountName && <div><span className="muted">A/c name</span> {biz.accountName}</div>}
+              {biz.bankName && <div><span className="muted">Bank</span> {biz.bankName}</div>}
+              {biz.accountNo && <div><span className="muted">A/c no.</span> {biz.accountNo}</div>}
+              {biz.ifsc && <div><span className="muted">IFSC</span> {biz.ifsc}</div>}
+              {biz.upi && <div><span className="muted">UPI</span> {biz.upi}</div>}
             </>
           )}
-          {biz.upi && <div>UPI: {biz.upi}</div>}
         </div>
-        <div className="text-center">
+        <div className="qr">
           {qr && (
             <>
-              <img src={qr} alt="UPI payment QR code" className="w-[88px] h-[88px] mx-auto" />
-              <div className="text-[9px] text-[#4b587a]">Scan to pay {inr(amountDue)}</div>
+              <img src={qr} alt="UPI payment QR code" />
+              <div className="qrcap">Scan to pay {inr(amountDue)}</div>
             </>
           )}
         </div>
-        <div className="text-right">
-          <div>For {biz.name || "your business"}</div>
-          <div className="h-12" />
-          <div className="border-t border-[#999] inline-block pt-1 min-w-[140px]">{biz.signatory || "Authorised signatory"}</div>
+        <div className="sign">
+          <div className="for">For {biz.name || "your business"}</div>
+          <div className="sigspace">{biz.signature && <img src={biz.signature} alt="" />}</div>
+          <div className="sigline">{biz.signatory || "Authorised signatory"}</div>
         </div>
-      </div>
+      </footer>
+
       {biz.terms && (
-        <div className="mt-4 text-[10px] text-[#3a4766]">
-          <div className="font-semibold text-[10.5px] text-[var(--inv-accent)] mb-1">Terms</div>
-          <div className="whitespace-pre-line">{biz.terms}</div>
+        <div className="terms">
+          <div className="lbl">Terms and conditions</div>
+          <div className="pre">{biz.terms}</div>
         </div>
       )}
+      <div className="thanks">Thank you for your business</div>
     </div>
   );
 }

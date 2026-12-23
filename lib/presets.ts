@@ -136,6 +136,24 @@ export const PRESETS: Preset[] = [
     hint: "Laundry service: 18%.",
   },
   {
+    kind: "service",
+    label: "Service charge",
+    sac: "",
+    unit: "nos",
+    gstRate: 18,
+    passThrough: false,
+    hint: "Any service you provide. Add its SAC code and the GST rate that applies.",
+  },
+  {
+    kind: "goods",
+    label: "Product / goods",
+    sac: "",
+    unit: "nos",
+    gstRate: 18,
+    passThrough: false,
+    hint: "Goods you sell. Put the HSN code in the HSN / SAC box and pick its GST rate.",
+  },
+  {
     kind: "other",
     label: "Other charge",
     sac: "",
@@ -176,21 +194,30 @@ export function newItem(kind: ItemKind): Item {
   };
 }
 
+/** Hotels and resorts invoice a stay (check-in, check-out, rooms); the rest invoice a trip or job. */
+export const isStay = (b: BizType) => b === "hotel" || b === "resort";
+
 /** Which line types to offer first for each kind of business. */
 export const KINDS_BY_BIZ: Record<BizType, ItemKind[]> = {
   agency: ["flight", "rail", "bus", "hotel_room", "visa", "insurance", "service_fee", "tour_domestic", "tour_international", "cab", "other"],
   tour: ["tour_domestic", "tour_international", "hotel_room", "cab", "flight", "visa", "insurance", "service_fee", "other"],
   hotel: ["hotel_room", "extra_bed", "food", "laundry", "cab", "other"],
+  resort: ["hotel_room", "extra_bed", "food", "tour_domestic", "cab", "laundry", "other"],
+  other: ["service", "goods", "service_fee", "cab", "hotel_room", "other"],
 };
 
 export const STARTER_ITEMS: Record<BizType, ItemKind[]> = {
   agency: ["flight", "service_fee"],
   tour: ["tour_domestic"],
   hotel: ["hotel_room"],
+  resort: ["hotel_room"],
+  other: ["service"],
 };
 
 export const BIZ_LABEL: Record<BizType, string> = {
   agency: "Travel agency",
   tour: "Tour operator",
-  hotel: "Hotel / resort",
+  hotel: "Hotel",
+  resort: "Resort",
+  other: "Others",
 };
