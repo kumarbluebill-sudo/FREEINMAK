@@ -267,6 +267,20 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin
   .authcard { padding: 20px 16px; }
 }
 
+/* ---------- Design gallery ---------- */
+.gallery { min-height: 100vh; }
+.gallery .brand { text-decoration: none; }
+.gal-in { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; display: flex; flex-direction: column; gap: 10px; }
+.gal-in h1 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.01em; }
+.gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; margin-top: 10px; }
+.gal-card { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.gal-sheet { overflow: hidden; border-radius: 6px; box-shadow: 0 10px 30px -12px rgb(6 30 73 / .35); background: #fff; }
+.gal-sheet .sheet { box-shadow: none; }
+.gal-card figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); }
+.gal-card figcaption b { color: var(--fg); font-family: var(--font-display); font-size: 15px; }
+.herolink { color: #ffc914 !important; align-self: flex-start; }
+.authlinks a, .gallink { color: var(--accent); font-weight: 600; font-size: 13.5px; }
+
 /* ---------- A4 invoice sheet (layout: classic) ---------- */
 .sheet {
   position: relative; display: flex; flex-direction: column;

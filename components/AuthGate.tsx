@@ -137,6 +137,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
               <li><b>Signature from a photo</b><span>Paper removed automatically</span></li>
               <li><b>7 download formats</b><span>PDF, Word, image, Excel, WhatsApp, print</span></li>
             </ul>
+            <a className="gallink herolink" href="/free-invoice-maker/designs">See all 6 invoice designs →</a>
           </section>
           <section className="authcard" aria-labelledby="auth-title">
             {(mode === "signup" || mode === "login") && (
