@@ -74,7 +74,7 @@ export const PRESETS: Preset[] = [
   },
   {
     kind: "cab",
-    label: "Cab / transfer",
+    label: "Cab / trip fare",
     sac: "996601",
     unit: "trip",
     gstRate: 5,
@@ -134,6 +134,42 @@ export const PRESETS: Preset[] = [
     gstRate: 18,
     passThrough: false,
     hint: "Laundry service: 18%.",
+  },
+  {
+    kind: "km_charge",
+    label: "Kilometre charge",
+    sac: "996601",
+    unit: "km",
+    gstRate: 5,
+    passThrough: false,
+    hint: "Charge per km. Passenger transport by cab: 5% without ITC, or 18% with ITC.",
+  },
+  {
+    kind: "driver_bata",
+    label: "Driver bata",
+    sac: "996601",
+    unit: "day",
+    gstRate: 5,
+    passThrough: false,
+    hint: "Driver allowance is part of the cab service, so it takes the trip's GST rate.",
+  },
+  {
+    kind: "toll_parking",
+    label: "Toll and parking",
+    sac: "",
+    unit: "nos",
+    gstRate: 0,
+    passThrough: true,
+    hint: "Paid on the customer's behalf at actuals, so no GST. Keep the receipts.",
+  },
+  {
+    kind: "waiting",
+    label: "Waiting / night charge",
+    sac: "996601",
+    unit: "hr",
+    gstRate: 5,
+    passThrough: false,
+    hint: "Part of the cab service, so it takes the trip's GST rate.",
   },
   {
     kind: "service",
@@ -203,6 +239,7 @@ export const KINDS_BY_BIZ: Record<BizType, ItemKind[]> = {
   tour: ["tour_domestic", "tour_international", "hotel_room", "cab", "flight", "visa", "insurance", "service_fee", "other"],
   hotel: ["hotel_room", "extra_bed", "food", "laundry", "cab", "other"],
   resort: ["hotel_room", "extra_bed", "food", "tour_domestic", "cab", "laundry", "other"],
+  cab: ["cab", "km_charge", "driver_bata", "toll_parking", "waiting", "other"],
   other: ["service", "goods", "service_fee", "cab", "hotel_room", "other"],
 };
 
@@ -211,6 +248,7 @@ export const STARTER_ITEMS: Record<BizType, ItemKind[]> = {
   tour: ["tour_domestic"],
   hotel: ["hotel_room"],
   resort: ["hotel_room"],
+  cab: ["cab", "toll_parking"],
   other: ["service"],
 };
 
@@ -219,5 +257,6 @@ export const BIZ_LABEL: Record<BizType, string> = {
   tour: "Tour operator",
   hotel: "Hotel",
   resort: "Resort",
+  cab: "Cab / taxi owner",
   other: "Others",
 };

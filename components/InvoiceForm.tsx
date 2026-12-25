@@ -45,6 +45,7 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
   };
 
   const nights = nightsBetween(inv.trip.checkIn, inv.trip.checkOut);
+  const tripKm = Math.max(0, (inv.trip.endKm ?? 0) - (inv.trip.startKm ?? 0));
   const hasOverseas = inv.items.some((i) => i.kind === "tour_international");
   const custGstinBad = inv.customer.gstin && !isValidGstin(inv.customer.gstin);
   const kindOptions = PRESETS.map((p) => ({ value: p.kind, label: p.label }));
@@ -103,8 +104,37 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
 
       {show("customer") && (
       <section className="card">
-        <h3>{isStay(inv.bizType) ? "Stay details" : inv.bizType === "other" ? "Order details (optional)" : "Trip details"}</h3>
-        {inv.bizType === "other" ? (
+        <h3>{isStay(inv.bizType) ? "Stay details" : inv.bizType === "other" ? "Order details (optional)" : inv.bizType === "cab" ? "Trip sheet" : "Trip details"}</h3>
+        {inv.bizType === "cab" ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Text label="Pickup" className="col-span-2" placeholder="Coimbatore Airport" value={inv.trip.pickup ?? ""} onChange={(v) => setTrip("pickup", v)} />
+            <Text label="Drop" className="col-span-2" placeholder="Ooty, Hotel Lakeview" value={inv.trip.drop ?? ""} onChange={(v) => setTrip("drop", v)} />
+            <Text label="Start date" type="date" value={inv.trip.startDate} onChange={(v) => setTrip("startDate", v)} />
+            <Text label="End date" type="date" value={inv.trip.endDate} onChange={(v) => setTrip("endDate", v)} />
+            <Select
+              label="Trip type"
+              value={inv.trip.tripType ?? ""}
+              onChange={(v) => setTrip("tripType", v)}
+              options={[
+                { value: "", label: "Not shown" },
+                { value: "One way", label: "One way" },
+                { value: "Round trip", label: "Round trip" },
+                { value: "Local (hourly)", label: "Local (hourly)" },
+                { value: "Airport transfer", label: "Airport transfer" },
+                { value: "Outstation", label: "Outstation" },
+              ]}
+            />
+            <Text label="Booking ref" value={inv.trip.bookingRef} onChange={(v) => setTrip("bookingRef", v)} />
+            <Text label="Vehicle number" placeholder="TN 37 AB 1234" value={inv.trip.vehicleNo ?? ""} onChange={(v) => setTrip("vehicleNo", v.toUpperCase())} />
+            <Text label="Vehicle type" placeholder="Innova Crysta" value={inv.trip.vehicleType ?? ""} onChange={(v) => setTrip("vehicleType", v)} />
+            <Text label="Driver name" className="col-span-2" value={inv.trip.driver ?? ""} onChange={(v) => setTrip("driver", v)} />
+            <Num label="Opening km" value={inv.trip.startKm ?? 0} onChange={(n) => setTrip("startKm", n)} step="1" />
+            <Num label="Closing km" value={inv.trip.endKm ?? 0} onChange={(n) => setTrip("endKm", n)} step="1" />
+            <div className="field col-span-2"><span>Total km</span><div className="input readonly">{tripKm || "—"}</div></div>
+            <Num label="Passengers" value={inv.trip.adults} onChange={(n) => setTrip("adults", n)} step="1" />
+            <div />
+          </div>
+        ) : inv.bizType === "other" ? (
           <div className="grid grid-cols-2 gap-3">
             <Text label="Reference / PO no." value={inv.trip.bookingRef} onChange={(v) => setTrip("bookingRef", v)} />
             <Text label="Place / site" value={inv.trip.destination} onChange={(v) => setTrip("destination", v)} />
@@ -198,6 +228,11 @@ export default function InvoiceForm({ inv, biz, onChange, only }: { inv: Invoice
                   {it.kind === "hotel_room" && nights > 0 && (
                     <button type="button" className="linklike" onClick={() => setItem(it.id, { qty: nights * Math.max(1, inv.trip.rooms || 1) })}>
                       Use {nights * Math.max(1, inv.trip.rooms || 1)} room-nights from stay
+                    </button>
+                  )}
+                  {it.kind === "km_charge" && tripKm > 0 && (
+                    <button type="button" className="linklike" onClick={() => setItem(it.id, { qty: tripKm })}>
+                      Use {tripKm} km from trip sheet
                     </button>
                   )}
                   <span className="linetotal">{inr(t.lines[idx]?.total ?? 0)}</span>

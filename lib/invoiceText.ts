@@ -19,14 +19,32 @@ export function paxText(tr: Invoice["trip"]): string {
   ].filter(Boolean).join(", ");
 }
 
-/** Heading and filled rows of the trip / stay / booking box, shared by the preview and the Word file. */
-export function tripBlock(inv: Invoice): { title: string; rows: [string, string][]; namesLabel: string; names: string[] } {
+export interface TripBlock {
+  title: string;
+  /** Small label above the document title, so each business type reads as its own kind of bill. */
+  eyebrow: string;
+  /** The 3 to 6 facts shown as tiles at the top of modern designs. */
+  tiles: [string, string][];
+  /** Every filled detail, for the details box and the Word file. */
+  rows: [string, string][];
+  /** Details not already shown as tiles. */
+  extra: [string, string][];
+  /** Cab trips: pickup and drop for the route line. */
+  route?: { from: string; to: string };
+  namesLabel: string;
+  names: string[];
+}
+
+const filled = (rows: [string, string][]) => rows.filter(([, v]) => v);
+
+/** What the trip / stay / booking box shows for each business type, shared by the preview and the Word file. */
+export function tripBlock(inv: Invoice): TripBlock {
   const tr = inv.trip;
   const pax = paxText(tr);
   const names = tr.passengers.split("\n").map((s) => s.trim()).filter(Boolean);
   if (isStay(inv.bizType)) {
     const nights = nightsBetween(tr.checkIn, tr.checkOut);
-    const rows: [string, string][] = [
+    const rows = filled([
       ["Booking ref", tr.bookingRef],
       ["Check-in", fmtDate(tr.checkIn)],
       ["Check-out", fmtDate(tr.checkOut)],
@@ -36,26 +54,71 @@ export function tripBlock(inv: Invoice): { title: string; rows: [string, string]
       ["Room no.", tr.roomNos],
       ["Meal plan", tr.plan],
       ["Guests", pax],
-    ];
-    return { title: "Stay details", rows: rows.filter(([, v]) => v), namesLabel: "Guest names", names };
+    ]);
+    const tiles = filled([
+      ["Check-in", fmtDate(tr.checkIn)],
+      ["Check-out", fmtDate(tr.checkOut)],
+      ["Nights", nights ? String(nights) : ""],
+      ["Room", tr.roomType ? (tr.rooms > 1 ? `${tr.rooms} × ${tr.roomType}` : tr.roomType) : tr.rooms ? `${tr.rooms} room${tr.rooms > 1 ? "s" : ""}` : ""],
+      ["Guests", pax],
+      ["Meal plan", tr.plan.split(" (")[0]],
+    ]);
+    const extra = filled([["Booking ref", tr.bookingRef], ["Room no.", tr.roomNos]]);
+    return { title: "Stay details", eyebrow: inv.bizType === "resort" ? "Resort · Guest bill" : "Hotel · Guest bill", tiles, rows, extra, namesLabel: "Guest names", names };
+  }
+  if (inv.bizType === "cab") {
+    const km = (tr.endKm ?? 0) > (tr.startKm ?? 0) ? (tr.endKm ?? 0) - (tr.startKm ?? 0) : 0;
+    const rows = filled([
+      ["Booking ref", tr.bookingRef],
+      ["Trip type", tr.tripType ?? ""],
+      ["Pickup", tr.pickup ?? ""],
+      ["Drop", tr.drop ?? ""],
+      ["Start date", fmtDate(tr.startDate)],
+      ["End date", fmtDate(tr.endDate)],
+      ["Vehicle", [tr.vehicleType, tr.vehicleNo].filter(Boolean).join(" · ")],
+      ["Driver", tr.driver ?? ""],
+      ["Opening km", tr.startKm ? String(tr.startKm) : ""],
+      ["Closing km", tr.endKm ? String(tr.endKm) : ""],
+      ["Total km", km ? `${km} km` : ""],
+      ["Passengers", pax],
+    ]);
+    const tiles = filled([
+      ["Date", [fmtDate(tr.startDate), tr.endDate && tr.endDate !== tr.startDate ? fmtDate(tr.endDate) : ""].filter(Boolean).join(" – ")],
+      ["Vehicle", tr.vehicleNo ?? ""],
+      ["Type", tr.vehicleType ?? ""],
+      ["Driver", tr.driver ?? ""],
+      ["Distance", km ? `${km} km` : ""],
+      ["Trip", tr.tripType ?? ""],
+    ]);
+    const route = tr.pickup || tr.drop ? { from: tr.pickup || "—", to: tr.drop || "—" } : undefined;
+    const extra = filled([["Booking ref", tr.bookingRef], ["Opening km", tr.startKm ? String(tr.startKm) : ""], ["Closing km", tr.endKm ? String(tr.endKm) : ""], ["Passengers", pax]]);
+    return { title: "Trip sheet", eyebrow: "Cab · Trip invoice", tiles, rows, extra, route, namesLabel: "Passengers", names };
   }
   if (inv.bizType === "other") {
-    const rows: [string, string][] = [
+    const rows = filled([
       ["Reference / PO", tr.bookingRef],
       ["Place", tr.destination],
       ["From", fmtDate(tr.startDate)],
       ["To", fmtDate(tr.endDate)],
-    ];
-    return { title: "Order details", rows: rows.filter(([, v]) => v), namesLabel: "Contact names", names };
+    ]);
+    return { title: "Order details", eyebrow: "", tiles: rows, rows, extra: [], namesLabel: "Contact names", names };
   }
-  const rows: [string, string][] = [
+  const rows = filled([
     ["Booking ref / PNR", tr.bookingRef],
     ["Destination", tr.destination],
     ["Travel from", fmtDate(tr.startDate)],
     ["Travel to", fmtDate(tr.endDate)],
     ["Travellers", pax],
-  ];
-  return { title: "Trip details", rows: rows.filter(([, v]) => v), namesLabel: "Passengers", names };
+  ]);
+  const nights = nightsBetween(tr.startDate, tr.endDate);
+  const tiles = filled([
+    ["Destination", tr.destination],
+    ["Travel dates", [fmtDate(tr.startDate), fmtDate(tr.endDate)].filter(Boolean).join(" – ")],
+    ["Duration", nights ? `${nights}N / ${nights + 1}D` : ""],
+    ["Travellers", pax],
+    ["PNR / Ref", tr.bookingRef],
+  ]);
+  return { title: "Trip details", eyebrow: inv.bizType === "tour" ? "Tour package invoice" : "Travel invoice", tiles, rows, extra: [], namesLabel: "Passengers", names };
 }
 
 /** A short message with WhatsApp formatting (*bold*), to send with or instead of the PDF. */

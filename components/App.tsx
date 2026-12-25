@@ -248,7 +248,7 @@ export default function App({ account, onSignOut }: { account: Account; onSignOu
             <li><Icon d="M3 4h18v16H3zM7 9h6M7 13h10M7 17h4" /><span><b>Your brand on every invoice</b>Logo, signature, GSTIN, PAN, bank details and UPI QR</span></li>
             <li><Icon d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" /><span><b>GST worked out</b>CGST and SGST or IGST, hotel 5% or 18%, TCS on overseas tours</span></li>
             <li><Icon d="M12 3v12M7 10l5 5 5-5M5 21h14" /><span><b>Seven ways to send</b>PDF, Word, image, Excel sheet, WhatsApp text and print</span></li>
-            <li><Icon d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18" /><span><b>6 designs, 13 colours</b>Classic, modern band, minimal, GST boxed, elegant and side stripe</span></li>
+            <li><Icon d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18" /><span><b>6 modern designs, 13 colours</b>Fresh, bold header, soft cards, mono, wave and compact GST. Hotels, travel agents and cab owners each get their own details on the invoice</span></li>
             <li><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /><span><b>Saved in your browser</b>Copy any invoice for the next booking, mark paid</span></li>
             <li><Icon d="M7 2h10v20H7zM11 18h2" /><span><b>Phone and laptop</b>On phones, switch between Edit and Preview</span></li>
           </ul>

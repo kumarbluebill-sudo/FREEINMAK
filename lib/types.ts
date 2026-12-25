@@ -1,9 +1,9 @@
-export type BizType = "agency" | "tour" | "hotel" | "resort" | "other";
+export type BizType = "agency" | "tour" | "hotel" | "resort" | "cab" | "other";
 export type ThemeKey =
   | "navy" | "teal" | "charcoal" | "bold" | "emerald" | "royal"
   | "maroon" | "saffron" | "purple" | "sky" | "rose" | "black" | "terracotta";
 /** Invoice page design (the arrangement of the page, not its colours). */
-export type LayoutKey = "classic" | "modern" | "minimal" | "boxed" | "elegant" | "stripe";
+export type LayoutKey = "fresh" | "bold" | "cards" | "mono" | "wave" | "compact";
 export type DocType = "tax" | "proforma" | "bos";
 
 export type ItemKind =
@@ -20,6 +20,10 @@ export type ItemKind =
   | "food"
   | "extra_bed"
   | "laundry"
+  | "km_charge"
+  | "driver_bata"
+  | "toll_parking"
+  | "waiting"
   | "service"
   | "goods"
   | "other";
@@ -78,6 +82,15 @@ export interface Trip {
   roomNos: string;
   rooms: number;
   plan: string; // EP / CP / MAP / AP
+  // cab trip sheet
+  pickup?: string;
+  drop?: string;
+  tripType?: string; // one way / round trip / local
+  vehicleNo?: string;
+  vehicleType?: string;
+  driver?: string;
+  startKm?: number;
+  endKm?: number;
 }
 
 export interface Item {

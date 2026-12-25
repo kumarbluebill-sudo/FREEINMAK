@@ -1,3 +1,4 @@
+import { layoutOf } from "./themes.ts";
 import { STARTER_ITEMS, newItem, uid } from "./presets.ts";
 import type { BizType, Business, Customer, Invoice, Trip } from "./types.ts";
 
@@ -42,7 +43,7 @@ export const emptyBusiness = (): Business => ({
   nextNumber: 1,
   bizType: "tour",
   theme: "navy",
-  layout: "classic",
+  layout: "fresh",
   signature: "",
 });
 
@@ -54,6 +55,7 @@ export const emptyTrip = (): Trip => ({
   bookingRef: "", destination: "", startDate: "", endDate: "",
   adults: 1, children: 0, infants: 0, passengers: "",
   checkIn: "", checkOut: "", roomType: "", roomNos: "", rooms: 1, plan: "",
+  pickup: "", drop: "", tripType: "", vehicleNo: "", vehicleType: "", driver: "", startKm: 0, endKm: 0,
 });
 
 export const today = () => {
@@ -99,7 +101,10 @@ function write(base: string, value: unknown) {
   }
 }
 
-export const loadBusiness = (): Business => ({ ...emptyBusiness(), ...read<Partial<Business>>(B_BIZ, {}) });
+export const loadBusiness = (): Business => {
+  const b: Business = { ...emptyBusiness(), ...read<Partial<Business>>(B_BIZ, {}) };
+  return { ...b, layout: layoutOf(b.layout) };
+};
 export const saveBusiness = (b: Business) => write(B_BIZ, b);
 
 export function loadInvoices(): Invoice[] {
