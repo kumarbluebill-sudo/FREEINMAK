@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
-import { appUrl, supabase } from "@/lib/supabase.ts";
+import { appUrl, loginServerReachable, supabase } from "@/lib/supabase.ts";
 
 type Mode = "signup" | "login" | "forgot" | "reset";
 
@@ -23,7 +23,11 @@ const friendly = (m: string) => {
   if (s.includes("password should be")) return "Use a password of at least 6 characters.";
   if (s.includes("rate limit") || s.includes("too many")) return "Too many tries. Please wait a minute and try again.";
   if (s.includes("not authorized") || s.includes("sending") || s.includes("confirmation email")) return "We couldn't send the email just now. Please try again in a few minutes.";
-  if (s.includes("fetch")) return "No internet connection. Check your network and try again.";
+  if (s.includes("fetch") || s.includes("network")) {
+    return typeof navigator !== "undefined" && navigator.onLine === false
+      ? "No internet connection. Check your network and try again."
+      : "Could not reach the login server. Please refresh the page and try again.";
+  }
   return m;
 };
 
@@ -62,6 +66,8 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
   const [show, setShow] = useState(false);
+  const [server, setServer] = useState<"checking" | "ok" | "blocked">("checking");
+  useEffect(() => { loginServerReachable().then((ok) => setServer(ok ? "ok" : "blocked")); }, []);
   const upd = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   const go = (m: Mode) => { setMode(m); setErr(""); setInfo(""); };
@@ -169,6 +175,8 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
                   </span>
                 </label>
               )}
+              {server === "blocked" && !err && <p className="msg err" role="alert">This page could not reach the login server. Please refresh, or try again in a minute.</p>}
+              <span className="sr-only" role="status">{server === "ok" ? "Login server connected" : server === "blocked" ? "Login server not reachable" : "Checking login server"}</span>
               {err && <p className="msg err" role="alert">{err}</p>}
               {info && <p className="msg ok" role="status">{info}</p>}
               <button type="submit" className="primary authbtn" disabled={busy}>{busy ? "Please wait…" : cta}</button>

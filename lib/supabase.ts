@@ -19,5 +19,15 @@ export function supabase(): SupabaseClient {
   return client;
 }
 
+/** Checks that this page can reach the login server (a blocked request means the site's security rules stop it). */
+export async function loginServerReachable(): Promise<boolean> {
+  try {
+    const r = await fetch(`${URL}/auth/v1/health`, { headers: { apikey: KEY }, cache: "no-store" });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 /** Where sign-up confirmation and password reset links come back to. */
 export const appUrl = () => `${window.location.origin}${window.location.pathname.startsWith("/free-invoice-maker") ? "/free-invoice-maker" : "/"}`;
