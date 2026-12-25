@@ -17,8 +17,8 @@ const toAccount = (u: User): Account => ({
 
 const friendly = (m: string) => {
   const s = m.toLowerCase();
-  if (s.includes("invalid login")) return "Email or password is wrong. Try again, or use Forgot password.";
-  if (s.includes("already registered") || s.includes("already been registered")) return "This email already has an account. Log in instead.";
+  if (s.includes("invalid login")) return "Email or password is wrong. If you made your account in MK Smart QR, use that same password, or tap Forgot password.";
+  if (s.includes("already registered") || s.includes("already been registered") || s.includes("already has an account")) return "This email already has an MK Solutions account (for example from MK Smart QR). Log in with that password, or tap Forgot password.";
   if (s.includes("email not confirmed")) return "Please open the confirmation link we emailed you, then log in.";
   if (s.includes("password should be")) return "Use a password of at least 6 characters.";
   if (s.includes("rate limit") || s.includes("too many")) return "Too many tries. Please wait a minute and try again.";
@@ -88,10 +88,16 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
             data: { full_name: f.name.trim(), business_name: f.business.trim(), phone: f.phone.trim(), signup_tool: "invoice-maker" },
           },
         });
-        if (error) throw error;
+        if (error) {
+          if (/already/i.test(error.message)) setMode("login");
+          throw error;
+        }
         localStorage.setItem("mk-invoice-seen", "1");
         if (!data.session) {
-          if (data.user && (data.user.identities?.length ?? 0) === 0) throw new Error("This email already has an account. Log in instead.");
+          if (data.user && (data.user.identities?.length ?? 0) === 0) {
+            setMode("login");
+            throw new Error("already has an account");
+          }
           setInfo(`We sent a confirmation link to ${email}. Open it, then log in here.`);
           setMode("login");
         }
