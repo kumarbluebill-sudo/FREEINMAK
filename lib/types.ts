@@ -3,7 +3,7 @@ export type ThemeKey =
   | "navy" | "teal" | "charcoal" | "bold" | "emerald" | "royal"
   | "maroon" | "saffron" | "purple" | "sky" | "rose" | "black" | "terracotta";
 /** Invoice page design (the arrangement of the page, not its colours). */
-export type LayoutKey = "fresh" | "bold" | "cards" | "mono" | "wave" | "compact";
+export type LayoutKey = "classic" | "executive" | "brand";
 export type DocType = "tax" | "proforma" | "bos";
 
 export type ItemKind =

@@ -31,19 +31,15 @@ export interface Layout { label: string; about: string }
 
 /** Invoice page designs. Every layout works with every colour theme and every download. */
 export const LAYOUTS: Record<LayoutKey, Layout> = {
-  fresh: { label: "Fresh", about: "Clean white page, colour bar, amount due up top" },
-  bold: { label: "Bold header", about: "Full colour header with a floating summary card" },
-  cards: { label: "Soft cards", about: "Every part in its own rounded card" },
-  mono: { label: "Mono", about: "Big type, hairlines, black and white with one accent" },
-  wave: { label: "Wave", about: "Soft colour top with a curved edge, airy and modern" },
-  compact: { label: "Compact GST", about: "Neat grid that fits long bills on one page" },
+  classic: { label: "Classic GST", about: "Boxed details like a proper GST bill. Familiar and easy to check" },
+  executive: { label: "Executive", about: "Lots of white space, amount due in big type at the top" },
+  brand: { label: "Brand header", about: "Your colour across the top with your logo in a white box" },
 };
 
 export const LAYOUT_KEYS = Object.keys(LAYOUTS) as LayoutKey[];
 
-/** Older saved choices keep working: each old design maps to its closest new one. */
-const LEGACY: Record<string, LayoutKey> = { classic: "fresh", modern: "bold", minimal: "mono", boxed: "compact", elegant: "cards", stripe: "wave" };
-export const layoutOf = (k: string | undefined): LayoutKey => (k && k in LAYOUTS ? (k as LayoutKey) : LEGACY[k ?? ""] ?? "fresh");
+/** Any older saved design opens as Classic GST. */
+export const layoutOf = (k: string | undefined): LayoutKey => (k && k in LAYOUTS ? (k as LayoutKey) : "classic");
 
 export function themeVars(k: ThemeKey | undefined): Record<string, string> {
   const t = THEMES[k as ThemeKey] ?? THEMES.navy;

@@ -3,75 +3,42 @@ import { LAYOUTS, LAYOUT_KEYS, THEMES, THEME_KEYS } from "@/lib/themes.ts";
 import type { LayoutKey, ThemeKey } from "@/lib/types.ts";
 
 /** Small drawing of each page design, in the chosen colours. */
-function Thumb({ k, p, a, t }: { k: LayoutKey; p: string; a: string; t: string }) {
+function Thumb({ k, p, t }: { k: LayoutKey; p: string; a: string; t: string }) {
   const g = "#dfe3ea";
   const ink = "#1f2937";
-  const rows = (x: number, w: number, y0: number, zebra?: string) =>
-    [0, 1, 2, 3].map((i) => <rect key={i} x={x} y={y0 + i * 7} width={w} height="3.4" rx="1.2" fill={zebra && i % 2 ? zebra : g} />);
-  const tiles = (y: number, fill: string, stroke?: string) =>
-    [10, 31, 52, 73].map((x) => <rect key={x} x={x} y={y} width="17" height="9" rx="2.2" fill={fill} stroke={stroke} strokeWidth={stroke ? 0.6 : 0} />);
+  const b = "#c9cfd8";
+  const rows = (y0: number) => [0, 1, 2, 3].map((i) => <rect key={i} x="9" y={y0 + i * 6.5} width="82" height="3" rx="1" fill={g} />);
   return (
     <svg viewBox="0 0 100 130" aria-hidden="true" className="thumbsvg">
-      <rect width="100" height="130" fill={k === "cards" ? "#f1f4f8" : "#fff"} />
-      {k === "fresh" && (<>
-        <defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stopColor={p} /><stop offset="1" stopColor={a} /></linearGradient></defs>
-        <rect width="100" height="2.6" fill="url(#fg)" />
-        <rect x="10" y="10" width="12" height="12" rx="3" fill={t} /><rect x="25" y="12" width="26" height="4" rx="1" fill={ink} /><rect x="25" y="18.5" width="18" height="2.4" rx="1" fill={g} />
-        <rect x="66" y="10" width="14" height="2" rx="1" fill={a} /><rect x="60" y="14" width="30" height="6" rx="1.5" fill={p} />
-        <rect x="10" y="28" width="80" height="10" rx="3" fill="#f3f5f8" /><rect x="64" y="28" width="26" height="10" rx="3" fill={p} />
-        {tiles(44, t)}
-        <rect x="10" y="59" width="80" height="1" fill={p} />{rows(10, 80, 63)}
-        <rect x="60" y="96" width="30" height="7" rx="2" fill={p} />
+      <rect width="100" height="130" fill="#fff" />
+      {k === "classic" && (<>
+        <rect width="100" height="2.4" fill={p} />
+        <rect x="9" y="8" width="11" height="11" rx="2" fill={t} /><rect x="23" y="9" width="26" height="4" rx="1" fill={ink} /><rect x="23" y="15" width="20" height="2.4" rx="1" fill={g} />
+        <rect x="64" y="9" width="27" height="5" rx="1" fill={p} /><rect x="72" y="16" width="19" height="2.4" rx="1" fill={g} />
+        <rect x="9" y="25" width="82" height="9" fill="#fff" stroke={b} strokeWidth=".6" />
+        {[29.5, 50, 70.5].map((x) => <line key={x} x1={x} y1="25" x2={x} y2="34" stroke={b} strokeWidth=".6" />)}
+        <rect x="9" y="34" width="82" height="18" fill="#fff" stroke={b} strokeWidth=".6" /><line x1="50" y1="34" x2="50" y2="52" stroke={b} strokeWidth=".6" />
+        <rect x="9" y="57" width="82" height="5" fill={p} />{rows(65)}
+        <rect x="60" y="93" width="31" height="6" fill={t} /><rect x="60" y="93" width="31" height="1.2" fill={p} />
       </>)}
-      {k === "bold" && (<>
-        <rect width="100" height="36" fill={p} /><circle cx="100" cy="0" r="34" fill="#fff" opacity=".12" />
-        <rect x="9" y="9" width="15" height="14" rx="3" fill="#fff" /><rect x="27" y="12" width="24" height="4" rx="1" fill="#fff" opacity=".95" />
-        <rect x="60" y="11" width="30" height="7" rx="1.5" fill="#fff" />
-        <rect x="12" y="30" width="76" height="12" rx="3" fill="#fff" stroke={g} strokeWidth=".6" /><rect x="64" y="30" width="24" height="12" rx="3" fill={p} />
-        {tiles(48, t)}
-        <rect x="10" y="62" width="80" height="5" rx="2" fill={p} />{rows(10, 80, 70, "#f2f4f7")}
-        <rect x="60" y="100" width="30" height="7" rx="2" fill={p} />
+      {k === "executive" && (<>
+        <rect x="9" y="9" width="10" height="10" rx="2" fill={t} /><rect x="22" y="12" width="24" height="4" rx="1" fill={ink} /><rect x="74" y="11" width="17" height="5" rx="1" fill={g} />
+        <rect x="9" y="27" width="40" height="8" rx="1" fill={ink} />
+        <rect x="9" y="39" width="20" height="5" rx="1" fill={p} /><rect x="31" y="40" width="22" height="3" rx="1" fill={g} />
+        <rect x="9" y="49" width="82" height=".6" fill={g} />
+        {[9, 38, 67].map((x) => <g key={x}><rect x={x} y="53" width="12" height="2.4" fill={g} /><rect x={x} y="57" width="22" height="3" fill={ink} opacity=".6" /></g>)}
+        <rect x="9" y="68" width="82" height=".8" fill={ink} />{rows(72)}
+        <rect x="60" y="102" width="31" height="1.2" fill={ink} /><rect x="76" y="105" width="15" height="4" rx="1" fill={p} />
       </>)}
-      {k === "cards" && (<>
-        <rect x="7" y="7" width="86" height="20" rx="4" fill="#fff" stroke={g} strokeWidth=".6" />
-        <rect x="11" y="11" width="11" height="11" rx="2.5" fill={t} /><rect x="25" y="13" width="24" height="4" rx="1" fill={ink} /><rect x="62" y="12" width="26" height="6" rx="1.5" fill={p} />
-        <rect x="7" y="30" width="86" height="9" rx="4" fill="#fff" stroke={g} strokeWidth=".6" /><rect x="66" y="30" width="27" height="9" rx="4" fill={p} />
-        <rect x="7" y="42" width="42" height="13" rx="4" fill="#fff" stroke={g} strokeWidth=".6" /><rect x="51" y="42" width="42" height="13" rx="4" fill="#fff" stroke={g} strokeWidth=".6" />
-        {[7, 29, 51, 73].map((x) => <g key={x}><rect x={x} y="58" width="20" height="9" rx="2.5" fill="#fff" stroke={g} strokeWidth=".6" /><rect x={x} y="58" width="20" height="1.6" fill={a} /></g>)}
-        <rect x="7" y="70" width="86" height="30" rx="4" fill="#fff" stroke={g} strokeWidth=".6" /><rect x="7" y="70" width="86" height="6" rx="3" fill={t} />{rows(11, 78, 79)}
-        <rect x="55" y="104" width="38" height="12" rx="4" fill="#fff" stroke={g} strokeWidth=".6" /><rect x="58" y="108" width="32" height="5" rx="2" fill={p} />
-      </>)}
-      {k === "mono" && (<>
-        <rect x="10" y="10" width="4" height="4" fill={a} /><rect x="16" y="10.5" width="16" height="2.4" rx="1" fill={ink} />
-        <rect x="10" y="16" width="46" height="10" rx="1" fill="#111" />
-        <rect x="68" y="11" width="22" height="3.6" rx="1" fill={ink} /><rect x="74" y="17" width="16" height="2.4" rx="1" fill={g} />
-        <rect x="10" y="31" width="80" height=".7" fill="#111" />
-        <rect x="10" y="35" width="14" height="2.4" fill={g} /><rect x="30" y="35" width="14" height="2.4" fill={g} /><rect x="68" y="34" width="22" height="5" rx="1" fill={a} />
-        <rect x="10" y="42" width="80" height=".7" fill="#111" />
-        {[10, 31, 52, 73].map((x) => <g key={x}><rect x={x} y="47" width=".9" height="9" fill="#111" /><rect x={x + 3} y="49" width="12" height="2.4" fill={g} /></g>)}
-        <rect x="10" y="62" width="80" height=".7" fill="#111" />{rows(10, 80, 66)}
-        <rect x="60" y="98" width="30" height="1.2" fill="#111" /><rect x="74" y="101" width="16" height="4" rx="1" fill={a} />
-      </>)}
-      {k === "wave" && (<>
-        <ellipse cx="44" cy="-4" rx="78" ry="50" fill={p} /><ellipse cx="36" cy="-5" rx="78" ry="48" fill={t} />
-        <rect x="10" y="10" width="12" height="12" rx="3" fill="#fff" /><rect x="25" y="12" width="24" height="4" rx="1" fill={ink} />
-        <rect x="66" y="11" width="24" height="6" rx="1.5" fill={p} />
-        {[10, 34, 58].map((x, i) => <rect key={x} x={x} y="30" width={i === 2 ? 32 : 21} height="7" rx="3.5" fill={i === 2 ? p : "#fff"} stroke={i === 2 ? undefined : g} strokeWidth=".6" />)}
-        {tiles(50, t)}
-        <rect x="10" y="64" width="80" height="5" rx="2.5" fill={t} />{rows(10, 80, 72)}
-        <rect x="58" y="102" width="32" height="7" rx="3.5" fill={p} />
-      </>)}
-      {k === "compact" && (<>
-        <rect x="6" y="6" width="88" height="18" rx="3" fill="#fff" stroke="#c6ced9" strokeWidth=".6" />
-        <rect x="9" y="9" width="11" height="11" rx="2" fill={t} /><rect x="23" y="11" width="22" height="3.6" rx="1" fill={ink} /><rect x="66" y="11" width="24" height="5" rx="1" fill={p} />
-        <rect x="6" y="24" width="88" height="7" fill="#fff" stroke="#c6ced9" strokeWidth=".6" /><rect x="70" y="24" width="24" height="7" fill={p} />
-        <rect x="6" y="31" width="88" height="14" fill="#fff" stroke="#c6ced9" strokeWidth=".6" /><line x1="50" y1="31" x2="50" y2="45" stroke="#c6ced9" strokeWidth=".6" />
-        <rect x="6" y="45" width="88" height="6" fill="#f3f5f8" stroke="#c6ced9" strokeWidth=".6" />
-        <rect x="6" y="51" width="88" height="6" fill={t} stroke="#c6ced9" strokeWidth=".6" />
-        <rect x="6" y="57" width="88" height="36" fill="#fff" stroke="#c6ced9" strokeWidth=".6" />
-        {[16, 58, 74].map((x) => <line key={x} x1={x} y1="51" x2={x} y2="93" stroke="#c6ced9" strokeWidth=".5" />)}
-        {[63, 69, 75, 81, 87].map((y) => <line key={y} x1="6" y1={y} x2="94" y2={y} stroke="#e1e6ed" strokeWidth=".5" />)}
-        <rect x="6" y="93" width="88" height="16" fill="#fff" stroke="#c6ced9" strokeWidth=".6" /><rect x="60" y="99" width="30" height="6" fill={p} />
+      {k === "brand" && (<>
+        <rect width="100" height="26" fill={p} />
+        <rect x="9" y="7" width="12" height="12" rx="2.5" fill="#fff" /><rect x="24" y="9" width="26" height="4" rx="1" fill="#fff" />
+        <rect x="64" y="9" width="27" height="5" rx="1" fill="#fff" />
+        <rect y="26" width="100" height="10" fill={t} /><rect x="70" y="28.5" width="21" height="5" rx="1" fill={p} />
+        <rect x="9" y="41" width="34" height="3" fill={g} /><rect x="56" y="41" width="34" height="3" fill={g} />
+        <rect x="9" y="58" width="82" height="5" rx="2" fill={t} />{rows(66)}
+        <rect x="60" y="96" width="31" height="6" rx="2" fill={p} />
+        <rect y="126" width="100" height="4" fill={p} />
       </>)}
     </svg>
   );

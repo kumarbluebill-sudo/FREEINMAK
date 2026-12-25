@@ -145,12 +145,12 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
             <h1>Professional GST invoices <span className="grad">in minutes</span></h1>
             <p className="sub">For travel agents, tour operators, hotels, resorts and any small business. Your logo, signature and UPI QR on every invoice.</p>
             <ul className="authfeat">
-              <li><b>6 modern invoice designs</b><span>Made for hotels, travel agents, cab owners and any business</span></li>
+              <li><b>Professional GST invoice</b><span>Made for hotels, travel agents, cab operators and any business</span></li>
               <li><b>13 colour themes</b><span>Match your brand in one tap</span></li>
               <li><b>Signature from a photo</b><span>Paper removed automatically</span></li>
               <li><b>7 download formats</b><span>PDF, Word, image, Excel, WhatsApp, print</span></li>
             </ul>
-            <a className="gallink herolink" href="/free-invoice-maker/designs">See all 6 invoice designs →</a>
+            <a className="gallink herolink" href="/free-invoice-maker/designs">See sample invoices →</a>
           </section>
           <section className="authcard" aria-labelledby="auth-title">
             {(mode === "signup" || mode === "login") && (

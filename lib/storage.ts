@@ -43,7 +43,7 @@ export const emptyBusiness = (): Business => ({
   nextNumber: 1,
   bizType: "tour",
   theme: "navy",
-  layout: "fresh",
+  layout: "classic",
   signature: "",
 });
 

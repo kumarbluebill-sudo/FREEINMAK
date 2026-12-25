@@ -92,19 +92,16 @@ function Scaled({ kind, layout, theme }: { kind: Kind; layout: LayoutKey; theme:
 }
 
 const BY_BIZ: { kind: Kind; title: string; about: string; layout: LayoutKey; theme: ThemeKey }[] = [
-  { kind: "hotel", title: "Hotels and resorts", about: "Guest bill with check-in, check-out, nights, rooms and meal plan", layout: "bold", theme: "emerald" },
-  { kind: "travel", title: "Travel agents and tour operators", about: "Travel invoice with destination, dates, travellers and PNR", layout: "fresh", theme: "teal" },
-  { kind: "cab", title: "Cab and taxi owners", about: "Trip invoice with pickup to drop, vehicle number, driver and km", layout: "wave", theme: "saffron" },
-  { kind: "other", title: "Any other business", about: "Clean GST invoice for products and services", layout: "mono", theme: "charcoal" },
+  { kind: "hotel", title: "Hotels and resorts", about: "Guest bill with check-in, check-out, nights, rooms and meal plan", layout: "classic", theme: "emerald" },
+  { kind: "travel", title: "Travel agents and tour operators", about: "Travel invoice with destination, dates, travellers and PNR", layout: "classic", theme: "teal" },
+  { kind: "cab", title: "Cab and taxi owners", about: "Trip invoice with pickup to drop, vehicle number, driver and km", layout: "classic", theme: "charcoal" },
+  { kind: "other", title: "Any other business", about: "Clean GST invoice for products and services", layout: "classic", theme: "navy" },
 ];
 
 const ALL: Record<LayoutKey, { kind: Kind; theme: ThemeKey }> = {
-  fresh: { kind: "travel", theme: "navy" },
-  bold: { kind: "hotel", theme: "royal" },
-  cards: { kind: "travel", theme: "purple" },
-  mono: { kind: "cab", theme: "black" },
-  wave: { kind: "hotel", theme: "rose" },
-  compact: { kind: "other", theme: "maroon" },
+  classic: { kind: "hotel", theme: "maroon" },
+  executive: { kind: "travel", theme: "teal" },
+  brand: { kind: "cab", theme: "charcoal" },
 };
 
 export default function Designs() {
@@ -118,18 +115,18 @@ export default function Designs() {
         <div className="actions"><a className="btn btn-dark" href="/free-invoice-maker">Make your invoice free</a></div>
       </header>
       <main className="gal-in">
-        <h1>Free invoice designs for your business</h1>
-        <p className="hint">Pick your business type and the invoice shows the details that matter to you. Every design works with all {Object.keys(THEMES).length} colours, your logo and your signature.</p>
+        <h1>Free GST invoice for your business</h1>
+        <p className="hint">A professional GST invoice for hotels, travel agents, cab operators and any business. Pick your business type and the invoice shows the details that matter to you. Works with all {Object.keys(THEMES).length} colours, your logo and your signature.</p>
         <h2 className="gal-h2">Made for your business</h2>
         <div className="gal-grid">
           {BY_BIZ.map((b) => (
             <figure key={b.kind} className="gal-card" id={`biz-${b.kind}`}>
               <Scaled kind={b.kind} layout={b.layout} theme={b.theme} />
-              <figcaption><b>{b.title}</b> <span>{b.about} · {LAYOUTS[b.layout].label} design</span></figcaption>
+              <figcaption><b>{b.title}</b> <span>{b.about}</span></figcaption>
             </figure>
           ))}
         </div>
-        <h2 className="gal-h2">All {LAYOUT_KEYS.length} designs</h2>
+        <h2 className="gal-h2">Other designs you can pick</h2>
         <div className="gal-grid">
           {LAYOUT_KEYS.map((k) => (
             <figure key={k} className="gal-card" id={`design-${k}`}>

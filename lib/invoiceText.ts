@@ -29,6 +29,8 @@ export interface TripBlock {
   rows: [string, string][];
   /** Details not already shown as tiles. */
   extra: [string, string][];
+  /** Short list of the details that matter for this business, for the details box. */
+  det: [string, string][];
   /** Cab trips: pickup and drop for the route line. */
   route?: { from: string; to: string };
   namesLabel: string;
@@ -64,7 +66,17 @@ export function tripBlock(inv: Invoice): TripBlock {
       ["Meal plan", tr.plan.split(" (")[0]],
     ]);
     const extra = filled([["Booking ref", tr.bookingRef], ["Room no.", tr.roomNos]]);
-    return { title: "Stay details", eyebrow: inv.bizType === "resort" ? "Resort · Guest bill" : "Hotel · Guest bill", tiles, rows, extra, namesLabel: "Guest names", names };
+    const roomTxt = [tr.roomType ? (tr.rooms > 1 ? `${tr.rooms} × ${tr.roomType}` : tr.roomType) : tr.rooms ? `${tr.rooms} room${tr.rooms > 1 ? "s" : ""}` : "", tr.roomNos ? `(${tr.roomNos})` : ""].filter(Boolean).join(" ");
+    const det = filled([
+      ["Check-in", fmtDate(tr.checkIn)],
+      ["Check-out", fmtDate(tr.checkOut)],
+      ["Nights", nights ? String(nights) : ""],
+      ["Rooms", roomTxt],
+      ["Meal plan", tr.plan],
+      ["Guests", pax],
+      ["Booking ref", tr.bookingRef],
+    ]);
+    return { title: "Stay details", eyebrow: "Guest bill", tiles, rows, extra, det, namesLabel: "Guest names", names };
   }
   if (inv.bizType === "cab") {
     const km = (tr.endKm ?? 0) > (tr.startKm ?? 0) ? (tr.endKm ?? 0) - (tr.startKm ?? 0) : 0;
@@ -92,7 +104,17 @@ export function tripBlock(inv: Invoice): TripBlock {
     ]);
     const route = tr.pickup || tr.drop ? { from: tr.pickup || "—", to: tr.drop || "—" } : undefined;
     const extra = filled([["Booking ref", tr.bookingRef], ["Opening km", tr.startKm ? String(tr.startKm) : ""], ["Closing km", tr.endKm ? String(tr.endKm) : ""], ["Passengers", pax]]);
-    return { title: "Trip sheet", eyebrow: "Cab · Trip invoice", tiles, rows, extra, route, namesLabel: "Passengers", names };
+    const kmTxt = tr.startKm || tr.endKm ? `${(tr.startKm ?? 0).toLocaleString("en-IN")} → ${(tr.endKm ?? 0).toLocaleString("en-IN")}${km ? ` = ${km} km` : ""}` : "";
+    const det = filled([
+      ["Route", tr.pickup || tr.drop ? `${tr.pickup || "—"} → ${tr.drop || "—"}` : ""],
+      ["Trip", [tr.tripType ?? "", [fmtDate(tr.startDate), tr.endDate && tr.endDate !== tr.startDate ? fmtDate(tr.endDate) : ""].filter(Boolean).join(" to ")].filter(Boolean).join(" · ")],
+      ["Vehicle", [tr.vehicleType, tr.vehicleNo].filter(Boolean).join(" · ")],
+      ["Driver", tr.driver ?? ""],
+      ["Kilometres", kmTxt],
+      ["Passengers", pax],
+      ["Booking ref", tr.bookingRef],
+    ]);
+    return { title: "Trip sheet", eyebrow: "Trip invoice", tiles, rows, extra, det, route, namesLabel: "Passengers", names };
   }
   if (inv.bizType === "other") {
     const rows = filled([
@@ -101,7 +123,7 @@ export function tripBlock(inv: Invoice): TripBlock {
       ["From", fmtDate(tr.startDate)],
       ["To", fmtDate(tr.endDate)],
     ]);
-    return { title: "Order details", eyebrow: "", tiles: rows, rows, extra: [], namesLabel: "Contact names", names };
+    return { title: "Order details", eyebrow: "", tiles: rows, rows, extra: [], det: rows, namesLabel: "Contact names", names };
   }
   const rows = filled([
     ["Booking ref / PNR", tr.bookingRef],
@@ -118,7 +140,14 @@ export function tripBlock(inv: Invoice): TripBlock {
     ["Travellers", pax],
     ["PNR / Ref", tr.bookingRef],
   ]);
-  return { title: "Trip details", eyebrow: inv.bizType === "tour" ? "Tour package invoice" : "Travel invoice", tiles, rows, extra: [], namesLabel: "Passengers", names };
+  const det = filled([
+    ["Destination", tr.destination],
+    ["Travel dates", [fmtDate(tr.startDate), fmtDate(tr.endDate)].filter(Boolean).join(" to ")],
+    ["Duration", nights ? `${nights}N / ${nights + 1}D` : ""],
+    ["Travellers", pax],
+    ["Booking ref / PNR", tr.bookingRef],
+  ]);
+  return { title: "Trip details", eyebrow: inv.bizType === "tour" ? "Tour package invoice" : "Travel invoice", tiles, rows, extra: [], det, namesLabel: "Passengers", names };
 }
 
 /** A short message with WhatsApp formatting (*bold*), to send with or instead of the PDF. */
