@@ -35,7 +35,7 @@ export const LAYOUTS: Record<LayoutKey, Layout> = {
   bold: { label: "Bold header", about: "Full colour header with a floating summary card" },
   cards: { label: "Soft cards", about: "Every part in its own rounded card" },
   mono: { label: "Mono", about: "Big type, hairlines, black and white with one accent" },
-  wave: { label: "Wave", about: "Gradient curve in the corner, airy and modern" },
+  wave: { label: "Wave", about: "Soft colour top with a curved edge, airy and modern" },
   compact: { label: "Compact GST", about: "Neat grid that fits long bills on one page" },
 };
 

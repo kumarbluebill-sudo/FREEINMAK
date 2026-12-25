@@ -471,18 +471,17 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin
 .sheet.lay-mono .totals tr.inv-total td:last-child { color: var(--inv-accent); }
 .sheet.lay-mono .foot { border-top-color: #111; }
 
-/* Layout: wave, gradient circle in the corner */
-.sheet.lay-wave .deco::before { content: ""; position: absolute; width: 138mm; height: 138mm; right: -58mm; top: -86mm; border-radius: 50%; background: var(--inv-tint); }
-.sheet.lay-wave .deco::after { content: ""; position: absolute; width: 96mm; height: 96mm; right: -34mm; top: -60mm; border-radius: 50%;
-  background: radial-gradient(circle at 30% 80%, rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--inv-primary); }
-.sheet.lay-wave .hdr { padding-bottom: 18px; }
-.sheet.lay-wave .hdr-doc { padding-top: 2px; }
-.sheet.lay-wave .eyebrow, .sheet.lay-wave .doctitle, .sheet.lay-wave .docno { color: var(--inv-on-primary); }
-.sheet.lay-wave .eyebrow, .sheet.lay-wave .docno { opacity: .85; }
+/* Layout: wave, soft tinted top with a curved colour edge */
+.sheet.lay-wave .deco::before { content: ""; position: absolute; width: 150%; height: 104mm; left: -16%; top: -44mm; border-radius: 50%; background: var(--inv-primary); }
+.sheet.lay-wave .deco::after { content: ""; position: absolute; width: 150%; height: 100mm; left: -26%; top: -45mm; border-radius: 50%; background: var(--inv-tint); }
+.sheet.lay-wave .hdr { padding-bottom: 14px; }
+.sheet.lay-wave .logo-box { background: #fff; border-radius: 12px; padding: 6px 8px; height: 66px; box-shadow: 0 4px 12px rgba(15,23,42,.08); }
+.sheet.lay-wave .logo-box img { max-height: 54px; }
 .sheet.lay-wave .metaband { background: none; gap: 8px; border-radius: 0; overflow: visible; }
-.sheet.lay-wave .mcell { background: var(--soft); border-radius: 999px; padding: 7px 16px; border: 1px solid var(--line); }
+.sheet.lay-wave .mcell { background: #fff; border-radius: 999px; padding: 7px 16px; border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(15,23,42,.05); }
 .sheet.lay-wave .mcell + .mcell { border-left: 1px solid var(--line); }
-.sheet.lay-wave .mcell.due { border: 0; padding: 7px 20px; }
+.sheet.lay-wave .mcell.due { background: var(--inv-primary); border: 0; padding: 7px 20px; }
+.sheet.lay-wave .parties { padding-top: 22px; }
 .sheet.lay-wave .items { border-collapse: separate; border-spacing: 0; }
 .sheet.lay-wave .items thead th { background: var(--inv-tint); color: var(--inv-primary); border-bottom: 0; }
 .sheet.lay-wave .items thead th:first-child { border-radius: 999px 0 0 999px; }

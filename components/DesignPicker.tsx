@@ -53,13 +53,13 @@ function Thumb({ k, p, a, t }: { k: LayoutKey; p: string; a: string; t: string }
         <rect x="60" y="98" width="30" height="1.2" fill="#111" /><rect x="74" y="101" width="16" height="4" rx="1" fill={a} />
       </>)}
       {k === "wave" && (<>
-        <circle cx="100" cy="0" r="52" fill={t} /><circle cx="100" cy="0" r="36" fill={p} />
-        <rect x="10" y="10" width="12" height="12" rx="3" fill={g} /><rect x="25" y="12" width="24" height="4" rx="1" fill={ink} />
-        <rect x="70" y="12" width="20" height="6" rx="1.5" fill="#fff" />
-        {[10, 34, 58].map((x, i) => <rect key={x} x={x} y="36" width={i === 2 ? 32 : 21} height="7" rx="3.5" fill={i === 2 ? p : "#f1f3f6"} />)}
-        {tiles(48, t)}
-        <rect x="10" y="62" width="80" height="5" rx="2.5" fill={t} />{rows(10, 80, 70)}
-        <rect x="58" y="100" width="32" height="7" rx="3.5" fill={p} />
+        <ellipse cx="44" cy="-4" rx="78" ry="50" fill={p} /><ellipse cx="36" cy="-5" rx="78" ry="48" fill={t} />
+        <rect x="10" y="10" width="12" height="12" rx="3" fill="#fff" /><rect x="25" y="12" width="24" height="4" rx="1" fill={ink} />
+        <rect x="66" y="11" width="24" height="6" rx="1.5" fill={p} />
+        {[10, 34, 58].map((x, i) => <rect key={x} x={x} y="30" width={i === 2 ? 32 : 21} height="7" rx="3.5" fill={i === 2 ? p : "#fff"} stroke={i === 2 ? undefined : g} strokeWidth=".6" />)}
+        {tiles(50, t)}
+        <rect x="10" y="64" width="80" height="5" rx="2.5" fill={t} />{rows(10, 80, 72)}
+        <rect x="58" y="102" width="32" height="7" rx="3.5" fill={p} />
       </>)}
       {k === "compact" && (<>
         <rect x="6" y="6" width="88" height="18" rx="3" fill="#fff" stroke="#c6ced9" strokeWidth=".6" />
