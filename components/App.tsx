@@ -252,7 +252,7 @@ export default function App({ account, onSignOut }: { account: Account; onSignOu
             <li><Icon d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" /><span><b>Saved in your browser</b>Copy any invoice for the next booking, mark paid</span></li>
             <li><Icon d="M7 2h10v20H7zM11 18h2" /><span><b>Phone and laptop</b>On phones, switch between Edit and Preview</span></li>
           </ul>
-          <p className="about-foot">Free account, nothing to install. Your invoices stay in this browser. Tax rates are defaults, so check them with your tax adviser. Made by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, who also make the free <a href="https://www.mksolutionsind.com/free-itinerary-maker" target="_blank" rel="noopener">MK Itinerary Maker</a>.</p>
+          <p className="about-foot">Free account, nothing to install. Your invoices stay in this browser. Tax rates are defaults, so check them with your tax adviser. Made by <a href="https://www.mksolutionsind.com" target="_blank" rel="noopener">MK Solutions</a>, who also make the free <a href="https://www.mksolutionsind.com/free-itinerary-maker" target="_blank" rel="noopener">MK Itinerary Maker</a>. · <a href="/free-invoice-maker/admin">Admin login</a></p>
         </div>
       </section>
 

@@ -283,6 +283,27 @@ input[type=file]::file-selector-button { font: inherit; font-weight: 600; margin
 
 .gallery .gal-h2 { font-family: var(--font-display); font-size: 20px; margin: 28px 0 12px; }
 
+/* ---------- Footer admin link and admin page ---------- */
+.authfoot { display: flex; justify-content: center; gap: 16px; padding: 14px 16px 18px; font-size: 13px; color: rgb(255 255 255 / .6); background: var(--deep); }
+.authfoot a { color: rgb(255 255 255 / .75); text-decoration: underline; }
+.adminpage { min-height: 100vh; background: var(--bg, #f4f6f9); }
+.admin-in { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+.adminlogin { max-width: 420px; margin: 32px auto; display: flex; flex-direction: column; gap: 12px; }
+.adminlogin h1, .admin-h1 { font-family: var(--font-display); font-weight: 800; font-size: 26px; margin: 0; }
+.whoami { font-size: 13px; color: rgb(255 255 255 / .75); margin-right: 8px; }
+.admin-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.admin-stats div { background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 12px 16px; min-width: 150px; display: flex; flex-direction: column; }
+.admin-stats b { font-family: var(--font-display); font-size: 26px; }
+.admin-stats span { font-size: 13px; color: var(--muted); }
+.admin-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.admin-tools .input { flex: 1 1 260px; min-width: 0; }
+.admin-table { overflow-x: auto; background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; }
+.admin-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-table th, .admin-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+.admin-table th { font-size: 12px; color: var(--muted); font-weight: 700; background: #f8f9fb; }
+.admin-table .pill { margin-left: 6px; }
+.pill.warn { background: #fff4e5; color: #9a5b00; }
+
 /* ---------- A4 invoice sheet: shared parts ---------- */
 .sheet {
   --ink: #16191f; --ink2: #475467; --mute: #667085; --hair: #e4e7ec; --box: #d0d5dd;

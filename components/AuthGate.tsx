@@ -195,6 +195,10 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
           </section>
         </div>
       </main>
+      <footer className="authfoot">
+        <span>© MK Solutions</span>
+        <a href="/free-invoice-maker/admin">Admin login</a>
+      </footer>
     </div>
   );
 }
