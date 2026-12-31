@@ -162,7 +162,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
               </div>
             )}
             <h2 id="auth-title">{title}</h2>
-            {mode === "signup" && <p className="hint">One free MK Solutions account works for all our free tools.</p>}
+            {mode === "signup" && <p className="hint">Your free MK Invoice Maker account.</p>}
             <form className="authform" onSubmit={submit}>
               {mode === "signup" && (
                 <>
