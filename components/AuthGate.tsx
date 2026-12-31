@@ -152,7 +152,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
               <li><b>7 download formats</b><span>PDF, Word, image, Excel, WhatsApp, print</span></li>
             </ul>
             <a className="gallink herolink" href="/free-invoice-maker/designs">See sample invoices →</a>
-            <MoreTools />
+            <MoreTools where="desk" />
           </section>
           <section className="authcard" aria-labelledby="auth-title">
             {(mode === "signup" || mode === "login") && (
@@ -195,6 +195,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
             </div>
             <p className="fine">Your invoices stay in your own browser. We use your contact details only to support you with MK Solutions tools.</p>
           </section>
+          <MoreTools where="mob" />
         </div>
       </main>
       <footer className="authfoot">
