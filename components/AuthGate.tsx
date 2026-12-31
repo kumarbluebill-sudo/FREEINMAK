@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import MoreTools from "./MoreTools";
 import { appUrl, loginServerReachable, supabase } from "@/lib/supabase.ts";
 
 type Mode = "signup" | "login" | "forgot" | "reset";
@@ -151,6 +152,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
               <li><b>7 download formats</b><span>PDF, Word, image, Excel, WhatsApp, print</span></li>
             </ul>
             <a className="gallink herolink" href="/free-invoice-maker/designs">See sample invoices →</a>
+            <MoreTools />
           </section>
           <section className="authcard" aria-labelledby="auth-title">
             {(mode === "signup" || mode === "login") && (
