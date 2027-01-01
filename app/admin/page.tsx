@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase.ts";
+import { csvSafe } from "@/lib/invoiceText.ts";
 
 /** One account as the admin page shows it. Name, business and phone come only when the database provides them. */
 interface Row {
@@ -59,7 +60,7 @@ async function loadRows(): Promise<{ rows: Row[]; detailed: boolean } | { error:
 }
 
 function csv(rows: Row[]) {
-  const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  const q = (s: string) => `"${csvSafe(s).replace(/"/g, '""')}"`;
   const head = ["Email", "Name", "Business", "Phone", "Signed up from", "Signed up", "Last login", "Email confirmed"];
   const body = rows.map((r) => [r.email, r.name, r.business, r.phone, TOOL[r.tool] ?? r.tool, r.created, r.lastLogin, r.confirmed ? "Yes" : "No"].map(q).join(","));
   return [head.map(q).join(","), ...body].join("\n");

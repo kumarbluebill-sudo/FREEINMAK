@@ -168,8 +168,11 @@ export function whatsappText(inv: Invoice, biz: Business): string {
   return out.filter(Boolean).join("\n\n");
 }
 
+/** A leading quote stops Excel from running typed text (like =HYPERLINK...) as a formula. Numbers and phones stay as they are. */
+export const csvSafe = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s) ? `'${s}` : s);
+
 const csvCell = (v: string | number) => {
-  const s = String(v ?? "");
+  const s = csvSafe(String(v ?? ""));
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
