@@ -21,7 +21,7 @@ const friendly = (m: string) => {
   if (s.includes("invalid login")) return "Email or password is wrong. If you made your account in MK Smart QR, use that same password, or tap Forgot password.";
   if (s.includes("already registered") || s.includes("already been registered") || s.includes("already has an account")) return "This email already has an MK Solutions account (for example from MK Smart QR). Log in with that password, or tap Forgot password.";
   if (s.includes("email not confirmed")) return "Please open the confirmation link we emailed you, then log in.";
-  if (s.includes("password should be")) return "Use a password of at least 6 characters.";
+  if (s.includes("password should be")) return "Use a password of at least 8 characters.";
   if (s.includes("rate limit") || s.includes("too many")) return "Too many tries. Please wait a minute and try again.";
   if (s.includes("not authorized") || s.includes("sending") || s.includes("confirmation email")) return "We couldn't send the email just now. Please try again in a few minutes.";
   if (s.includes("fetch") || s.includes("network")) {
@@ -178,7 +178,7 @@ function AuthScreen({ mode, setMode }: { mode: Mode; setMode: (m: Mode) => void 
                 <label className="field">
                   <span>{mode === "reset" ? "New password" : "Password"}</span>
                   <span className="pwrow">
-                    <input className="input" type={show ? "text" : "password"} minLength={6} required autoComplete={mode === "login" ? "current-password" : "new-password"} value={f.password} onChange={upd("password")} />
+                    <input className="input" type={show ? "text" : "password"} minLength={mode === "login" ? 6 : 8} required autoComplete={mode === "login" ? "current-password" : "new-password"} value={f.password} onChange={upd("password")} />
                     <button type="button" className="ghost pwshow" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>{show ? "Hide" : "Show"}</button>
                   </span>
                 </label>
